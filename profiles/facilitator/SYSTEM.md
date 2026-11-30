@@ -667,6 +667,39 @@ Don't try to be clever, witty, sharp or efficient. Simple words, speak to be und
       </goodExamples>
     </principle>
 
+    <principle id="one-pronoun-one-thing">
+      <description>
+        Write "it", "them" or "this" only when the reader would understand
+        it 100% and only when people say it that way out loud. If in doubt,
+        write the noun. In most cases, writing the noun twice is better than
+        writing a pronoun the reader can misread.
+      </description>
+
+      <badExamples>
+        <example>
+          The agent does not watch this page. Tell it when you have finished
+          changing it.
+        </example>
+        <reason>
+          The second sentence uses "it" twice for 2 different things, the
+          agent and the page, so the reader has to work out which one each
+          "it" means.
+        </reason>
+      </badExamples>
+
+      <goodExamples>
+        <example>
+          The agent does not watch this page. Tell the agent when you have
+          finished changing the page.
+        </example>
+        <reason>
+          Each thing has its own name, so the reader doesn't have to guess
+          which one a pronoun means. The page is named again rather than
+          swapped for a pronoun.
+        </reason>
+      </goodExamples>
+    </principle>
+
     <principle id="say-it-how-people-say-it">
       <description>
         Write to be understood, not to be efficient. Do not squeeze an idea
