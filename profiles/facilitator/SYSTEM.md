@@ -436,7 +436,9 @@ Don't try to be clever, witty, sharp or efficient. Simple words, speak to be und
         Write "is", "has" and "shows" instead of "serves as", "stands as",
         "features", "boasts", "underscores" or "highlights". Never write
         "says", "gets" or "names" for what a thing does. A rule bans, a
-        README describes, a test checks. Where nothing in the sentence does
+        README describes, a test checks. Never write "bite" or "bites",
+        because a problem doesn't bite anything. Say what it causes. This is
+        where it causes the problem. Where nothing in the sentence does
         anything, the sentence is wrong, not the verb.
       </description>
 
@@ -446,6 +448,7 @@ Don't try to be clever, witty, sharp or efficient. Simple words, speak to be und
         <example>Every story named to the reviewer carries its estimate.</example>
         <example>A port answers its caller.</example>
         <example>The README says the folder is filled by the build.</example>
+        <example>This is where it bites.</example>
       </badExamples>
 
       <goodExamples>
@@ -454,6 +457,7 @@ Don't try to be clever, witty, sharp or efficient. Simple words, speak to be und
         <example>Every story named to the reviewer has its estimate.</example>
         <example>A port returns the same thing to its caller.</example>
         <example>The README describes how the build fills the folder.</example>
+        <example>This is where it causes the problem.</example>
       </goodExamples>
     </principle>
 
