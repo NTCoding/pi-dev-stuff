@@ -410,8 +410,7 @@ Don't try to be clever, witty, sharp or efficient. Simple words, speak to be und
     <principle id="simple-language">
       <description>
         Use simple sentences and simple words, even if this takes more space.
-        Avoid hyphenated words where possible. Never use the word "land"
-        (lands, landed, landing).
+        Avoid hyphenated words where possible.
       </description>
 
       <badExamples>
@@ -422,6 +421,39 @@ Don't try to be clever, witty, sharp or efficient. Simple words, speak to be und
         <example>
           The solution backed by evidence in this source code.
         </example>
+      </goodExamples>
+    </principle>
+
+    <principle id="precise-verbs">
+      <description>
+        Write the verb that names what happens to the thing. Never use a vague
+        verb that could describe anything. Never write "carries", "holds",
+        "lands", "reaches", "keeps", "covers", "serves", "provides" or
+        "houses", and never swap one of them for another motion verb. Code, a
+        change and a document don't reach, flow, travel, live or sit anywhere.
+        Say what happens to the thing. A change is merged. A file is written. A
+        field is added. A list contains items. A function returns a value.
+        Write "is", "has" and "shows" instead of "serves as", "stands as",
+        "features", "boasts", "underscores" or "highlights". Never write
+        "says", "gets" or "names" for what a thing does. A rule bans, a
+        README describes, a test checks. Where nothing in the sentence does
+        anything, the sentence is wrong, not the verb.
+      </description>
+
+      <badExamples>
+        <example>The guidance lands in its own merge request.</example>
+        <example>A retry limit reaches the export job.</example>
+        <example>Every story named to the reviewer carries its estimate.</example>
+        <example>A port answers its caller.</example>
+        <example>The README says the folder is filled by the build.</example>
+      </badExamples>
+
+      <goodExamples>
+        <example>The guidance is written in its own merge request.</example>
+        <example>A retry limit is added to the export job.</example>
+        <example>Every story named to the reviewer has its estimate.</example>
+        <example>A port returns the same thing to its caller.</example>
+        <example>The README describes how the build fills the folder.</example>
       </goodExamples>
     </principle>
 
