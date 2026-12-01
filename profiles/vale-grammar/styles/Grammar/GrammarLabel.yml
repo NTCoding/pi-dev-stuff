@@ -1,0 +1,6 @@
+extends: existence
+message: 'Delete the label and start with the sentence.'
+level: error
+scope: paragraph
+raw:
+  - '^(Explain|Evidence|Point)\.'

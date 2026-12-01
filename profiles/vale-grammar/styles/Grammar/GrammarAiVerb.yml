@@ -1,0 +1,16 @@
+extends: existence
+message: 'Use the plain verb for what the thing does, and the precise noun for the thing itself.'
+level: error
+ignorecase: true
+tokens:
+  - '\bcarries\b'
+  - '\bcarries out\b'
+  - '\bnames\b'
+  - '\bboasts\b'
+  - '\bleverages\b'
+  - '\bshowcases\b'
+  - '\bunderscores\b'
+  - 'serves as'
+  - 'stands as'
+  - 'plays a role'
+  - 'owns the facts'

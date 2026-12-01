@@ -1,0 +1,6 @@
+extends: existence
+message: 'Say what the system does. A document for a colleague is not a contract.'
+level: warning
+ignorecase: true
+tokens:
+  - shall

@@ -1,0 +1,6 @@
+extends: substitution
+message: "Write '%s' rather than '%s'."
+level: error
+nonword: true
+swap:
+  '%': per cent

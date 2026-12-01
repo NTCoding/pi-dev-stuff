@@ -1,0 +1,7 @@
+extends: existence
+message: 'You announced a list. Write the items as a bullet list.'
+level: error
+scope: paragraph
+nonword: true
+tokens:
+  - '^(Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\b'

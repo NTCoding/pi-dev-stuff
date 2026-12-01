@@ -1,0 +1,6 @@
+extends: existence
+message: 'Replace the em dash with a full stop or a joining word.'
+level: error
+nonword: true
+tokens:
+  - '—'
