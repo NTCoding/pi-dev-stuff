@@ -1,5 +1,5 @@
 extends: existence
-message: "'One' in front of a noun is an AI smell. Forms such as 'A single', 'The only', 'Any' or 'Each' usually read better."
+message: "'One' in front of a noun is an AI smell. Forms such as 'A single', 'Only one' or 'The only' usually read better."
 level: error
 scope: sentence
 raw:
