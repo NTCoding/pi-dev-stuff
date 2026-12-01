@@ -5,6 +5,8 @@ export type ProseAlert = Readonly<{
   line: number
   /** The message the rule writes, which says what to do about the fault. */
   message?: string
+  /** The words Vale matched, so the note can point at the fault itself. */
+  match?: string
 }>
 
 type LineRepair = (line: string) => string

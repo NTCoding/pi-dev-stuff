@@ -12,6 +12,21 @@ describe('the note the agent receives', () => {
     expect(note).toContain('- line 5, GrammarLongSentence: Split it.')
   })
 
+  it('quotes the words Vale matched, so the agent can find the fault', () => {
+    const note = buildFaultNote('/pad/pages/notes.md', [
+      {
+        check: 'Grammar.GrammarMotionVerb',
+        line: 3,
+        match: 'sits',
+        message: "Don't use the verb 'sits'. Use a more precise verb instead.",
+      },
+    ])
+
+    expect(note).toContain(
+      "- line 3, \"sits\", GrammarMotionVerb: Don't use the verb 'sits'. Use a more precise verb instead.",
+    )
+  })
+
   it('counts more than one fault', () => {
     const note = buildFaultNote('/pad/pages/notes.md', [
       { check: 'Grammar.GrammarLongSentence', line: 5, message: 'Split it.' },

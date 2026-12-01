@@ -25,9 +25,10 @@ export function buildFaultNote(
     'Do not change any other sentence, heading, list or code block in the document.',
     'A repair that needs a change anywhere else must be left alone.',
   ].join(' ')
-  const faults = alerts.map(
-    (alert) =>
-      `- line ${alert.line}, ${ruleLabel(alert.check)}: ${alert.message ?? 'rewrite the sentence so the rule passes'}`,
-  )
+  const faults = alerts.map((alert) => {
+    const words = alert.match ? `"${alert.match}", ` : ''
+    const advice = alert.message ?? 'rewrite the sentence so the rule passes'
+    return `- line ${alert.line}, ${words}${ruleLabel(alert.check)}: ${advice}`
+  })
   return [heading, '', ...restoredLine, instruction, '', ...faults].join('\n')
 }
