@@ -17,7 +17,8 @@ function readAlert(value: unknown): ProseAlert | undefined {
   if (typeof check !== 'string' || typeof line !== 'number') {
     return undefined
   }
-  return { check, line }
+  const message = readProperty(value, 'Message')
+  return typeof message === 'string' ? { check, line, message } : { check, line }
 }
 
 function parseAlerts(stdout: string): readonly ProseAlert[] {
