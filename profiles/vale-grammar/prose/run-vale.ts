@@ -17,7 +17,14 @@ function readAlert(value: unknown): ProseAlert | undefined {
   if (typeof check !== 'string' || typeof line !== 'number') {
     return undefined
   }
-  return { check, line }
+  const message = readProperty(value, 'Message')
+  const match = readProperty(value, 'Match')
+  return {
+    check,
+    line,
+    ...(typeof message === 'string' ? { message } : {}),
+    ...(typeof match === 'string' ? { match } : {}),
+  }
 }
 
 function parseAlerts(stdout: string): readonly ProseAlert[] {

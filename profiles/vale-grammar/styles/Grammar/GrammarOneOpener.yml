@@ -1,0 +1,6 @@
+extends: existence
+message: "'One' in front of a noun is an AI smell. Use a precise form instead, for example 'A single' or 'The only', or switch to the plural."
+level: error
+scope: sentence
+raw:
+  - '^One\s+\p{L}+'

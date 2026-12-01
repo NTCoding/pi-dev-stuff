@@ -1,0 +1,7 @@
+extends: existence
+message: 'The sentence contains the rule of 3, which is an AI tic. Replace it with a list, a different quantity, or more than one sentence.'
+level: error
+scope: sentence
+nonword: true
+tokens:
+  - '[^,.;:\n]{1,60}, [^,.;:\n]{1,60},? and [^,.;:\n]{1,60}'

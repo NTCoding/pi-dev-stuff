@@ -3,7 +3,7 @@ import { isAbsolute, join, resolve } from 'node:path'
 import { withFileMutationQueue, type ExtensionAPI } from '@earendil-works/pi-coding-agent'
 import { buildFaultNote } from './fault-note'
 import { KeptVersions, shouldRestoreTheKeptVersion } from './keep-the-good-version'
-import { repairProse, unrepairedAlerts } from './repair-prose'
+import { repairProse } from './repair-prose'
 import { readProseAlerts } from './run-vale'
 
 const toolsThatWriteAFile: ReadonlySet<string> = new Set(['write', 'edit'])
@@ -22,7 +22,14 @@ async function checkDocument(
     const written = await readFile(filePath, 'utf8')
     const alerts = await readProseAlerts(configPath, filePath)
     const repaired = repairProse(written, alerts)
-    const leftover = unrepairedAlerts(written, repaired, alerts)
+    const repairChangedTheText = repaired !== written
+    if (repairChangedTheText) {
+      await writeFile(filePath, repaired, 'utf8')
+    }
+    // A repair edits the line that a rule reported, so the report is not proof
+    // that the rule passes now. The repaired document is read again, because a
+    // fault the repair did not fix has to reach the agent.
+    const leftover = repairChangedTheText ? await readProseAlerts(configPath, filePath) : alerts
     const kept = versions.read(filePath)
 
     if (kept && shouldRestoreTheKeptVersion(kept, leftover.length)) {
@@ -31,9 +38,6 @@ async function checkDocument(
       return keptAlerts.length === 0 ? undefined : buildFaultNote(filePath, keptAlerts, true)
     }
 
-    if (repaired !== written) {
-      await writeFile(filePath, repaired, 'utf8')
-    }
     versions.keep(filePath, repaired, leftover.length)
     return leftover.length === 0 ? undefined : buildFaultNote(filePath, leftover)
   })
