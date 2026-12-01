@@ -1,5 +1,5 @@
 extends: existence
-message: 'Say how the things relate rather than saying that one thing drives another.'
+message: 'Use a verb that more precisely fits the context.'
 level: error
 ignorecase: true
 tokens:
