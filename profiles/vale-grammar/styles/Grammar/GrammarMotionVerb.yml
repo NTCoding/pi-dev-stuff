@@ -1,5 +1,5 @@
 extends: existence
-message: 'This verb says nothing about where the thing is. Say where it is placed.'
+message: "Don't use the verb 'sits'. Use a more precise verb instead."
 level: error
 ignorecase: true
 tokens:

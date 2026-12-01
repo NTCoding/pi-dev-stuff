@@ -40,6 +40,11 @@ describe('repairing prose', () => {
         { check: 'Grammar.GrammarOpener', line: 1 },
       ]),
     ).toBe('The panel lists the 3 groups.')
+    expect(
+      repairProse('Right - the row is placed under the label.', [
+        { check: 'Grammar.GrammarOpener', line: 1 },
+      ]),
+    ).toBe('The row is placed under the label.')
   })
 
   it('writes per cent and repairs a hedge without losing the number', () => {

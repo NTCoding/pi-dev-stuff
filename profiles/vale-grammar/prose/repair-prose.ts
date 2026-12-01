@@ -11,7 +11,7 @@ type LineRepair = (line: string) => string
 
 const emojiPattern = /\p{Emoji_Presentation}/gu
 const labelPattern = /^\s*\*\*(?:Explain|Evidence|Point)\.\*\*\s*/
-const openerPattern = /^(?:(?:Sure|Great question|Thanks|Thank you)\b[.,!]?|Right[.,])\s*/i
+const openerPattern = /^(?:(?:Sure|Great question|Thanks|Thank you)\b[.,!]?|Right\s*[.,:;—–-])\s*/i
 const hedgePatterns: readonly RegExp[] = [
   /\b(?:and\s+)?it is important to note that\s+/gi,
   /\b(?:and\s+)?it should be noted that\s+/gi,

@@ -1,5 +1,5 @@
 extends: existence
-message: 'This sentence names 3 things in a row. Write them as a bullet list, split them across sentences, or name 2 or 4 of them.'
+message: 'The sentence contains the rule of 3, which is an AI tic. Replace it with a list, a different quantity, or more than one sentence.'
 level: error
 scope: sentence
 nonword: true
