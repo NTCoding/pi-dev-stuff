@@ -1,5 +1,5 @@
 extends: existence
-message: 'Delete the denial. The count already says there is nothing more.'
+message: 'The first clause already implies the second.'
 level: error
 scope: sentence
 nonword: true

@@ -1,5 +1,5 @@
 extends: existence
-message: "'One' in front of a noun hides which thing you mean. Delete it and name the thing, or move the count to where it matters."
+message: "'One' in front of a noun is an AI smell. Write 'A single', 'The only', 'Any' or 'Each' instead."
 level: error
 scope: sentence
 raw:

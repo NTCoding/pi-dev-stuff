@@ -1,5 +1,5 @@
 extends: existence
-message: 'Use the plain verb for what the thing does, and the precise noun for the thing itself.'
+message: 'Replace this verb with the action the thing really performs.'
 level: error
 ignorecase: true
 tokens:
