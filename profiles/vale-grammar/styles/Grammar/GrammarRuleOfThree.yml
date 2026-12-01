@@ -1,0 +1,7 @@
+extends: existence
+message: 'This sentence names 3 things in a row. Write them as a bullet list, split them across sentences, or name 2 or 4 of them.'
+level: error
+scope: sentence
+nonword: true
+tokens:
+  - '[^,.;:\n]{1,60}, [^,.;:\n]{1,60},? and [^,.;:\n]{1,60}'

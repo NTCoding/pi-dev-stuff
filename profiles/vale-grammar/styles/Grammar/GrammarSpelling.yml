@@ -3,9 +3,9 @@ message: "Write '%s' rather than '%s'."
 level: error
 ignorecase: true
 swap:
-  behaviour: behavior
-  colour: color
-  centre: center
-  judgement: judgment
-  licence: license
-  organise: organize
+  behavior: behaviour
+  color: colour
+  center: centre
+  judgment: judgement
+  license: licence
+  organize: organise

@@ -1,0 +1,7 @@
+extends: sequence
+message: 'Put "only" next to the words it limits. Write "that works only on a page".'
+level: error
+tokens:
+  - tag: 'WDT|IN'
+  - pattern: 'only'
+  - tag: 'VB.*'

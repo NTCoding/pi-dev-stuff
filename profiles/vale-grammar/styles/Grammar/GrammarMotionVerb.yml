@@ -1,0 +1,6 @@
+extends: existence
+message: 'This verb says nothing about where the thing is. Say where it is placed.'
+level: error
+ignorecase: true
+tokens:
+  - '\bsits\b'
