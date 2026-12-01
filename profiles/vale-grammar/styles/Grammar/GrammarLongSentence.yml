@@ -1,0 +1,6 @@
+extends: existence
+message: 'This sentence runs past 25 words. Split it, or start a new sentence where the first idea ends.'
+level: error
+nonword: true
+tokens:
+  - '(?:\b[\p{L}\p{N}-]+\b[^\p{L}\p{N}\n.]{1,3}){26,}'

@@ -1,0 +1,6 @@
+extends: existence
+message: 'Delete the opening and start with the news.'
+level: error
+scope: sentence
+raw:
+  - '^(Sure|Great question|Thanks|Thank you)\b'

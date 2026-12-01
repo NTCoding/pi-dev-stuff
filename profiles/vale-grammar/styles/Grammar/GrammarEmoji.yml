@@ -1,0 +1,6 @@
+extends: existence
+message: 'Remove the emoji.'
+level: error
+nonword: true
+tokens:
+  - '\p{Emoji_Presentation}'

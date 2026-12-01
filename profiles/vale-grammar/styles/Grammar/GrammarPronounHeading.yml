@@ -1,0 +1,7 @@
+extends: existence
+message: 'Name the thing in full. A heading never says it, this, these or they.'
+level: error
+ignorecase: true
+scope: heading
+tokens:
+  - '\b(it|its|this|these|those|they|them)\b'

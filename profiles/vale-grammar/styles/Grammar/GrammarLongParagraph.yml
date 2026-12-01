@@ -1,0 +1,8 @@
+extends: existence
+message: 'This paragraph runs past 5 sentences or 120 words. Split it, or write the parts as a list.'
+level: error
+scope: paragraph
+nonword: true
+tokens:
+  - '([.!?]\s+[^.!?]+){5,}'
+  - '(\b[\p{L}\p{N}-]+\b[^\p{L}\p{N}]+){120,}'

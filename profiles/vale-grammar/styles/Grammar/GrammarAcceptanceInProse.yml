@@ -1,0 +1,7 @@
+extends: existence
+message: 'Write the story as a bullet, then each acceptance criterion as its own bullet.'
+level: error
+scope: paragraph
+nonword: true
+tokens:
+  - 'Acceptance:'

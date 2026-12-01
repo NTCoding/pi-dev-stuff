@@ -1,0 +1,6 @@
+extends: existence
+message: "Do not join two clauses with ', and'. Write a full stop, or a word that shows the relation, such as but, so or because."
+level: error
+nonword: true
+tokens:
+  - ', and '
