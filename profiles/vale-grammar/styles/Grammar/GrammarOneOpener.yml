@@ -1,0 +1,6 @@
+extends: existence
+message: "Start with the thing itself. 'One' in front of a noun says nothing the noun does not say."
+level: error
+scope: sentence
+raw:
+  - '^One\s+\p{L}+'

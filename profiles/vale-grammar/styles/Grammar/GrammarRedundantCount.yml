@@ -1,0 +1,8 @@
+extends: existence
+message: 'Delete the denial. The count already says there is nothing more.'
+level: error
+scope: sentence
+nonword: true
+ignorecase: true
+tokens:
+  - '\b(?:two|three|four|five|six)\b[^.!?]{0,80}\bno (?:second|third|fourth|fifth|sixth)\b'

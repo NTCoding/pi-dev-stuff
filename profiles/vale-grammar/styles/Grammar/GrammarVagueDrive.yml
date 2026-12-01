@@ -1,0 +1,7 @@
+extends: existence
+message: "Say how the things relate. Write 'X and Y are both based on Z' rather than 'Z drives X and Y'."
+level: error
+ignorecase: true
+tokens:
+  - '\bdrives\b'
+  - '\bdrive\b'

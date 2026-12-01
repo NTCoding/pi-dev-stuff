@@ -4,6 +4,7 @@ level: error
 ignorecase: true
 tokens:
   - '\bcarries\b'
+  - '\bcarried\b'
   - '\bcarries out\b'
   - '\bnames\b'
   - '\bboasts\b'
