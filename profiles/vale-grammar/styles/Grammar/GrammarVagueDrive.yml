@@ -1,7 +1,6 @@
 extends: existence
-message: "Say how the things relate. Write 'X and Y are both based on Z' rather than 'Z drives X and Y'."
+message: 'Say how the things relate rather than saying that one thing drives another.'
 level: error
 ignorecase: true
 tokens:
   - '\bdrives\b'
-  - '\bdrive\b'
