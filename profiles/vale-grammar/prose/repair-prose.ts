@@ -1,33 +1,35 @@
 export type ProseAlert = Readonly<{
-  /** The Vale check that reported the fault, such as "Editorial.EditorialEmoji". */
+  /** The Vale check that reported the fault, such as "Editorial.GrammarEmoji". */
   check: string
   /** The line the fault sits on, counting from 1. */
   line: number
   /** The message the rule writes, which says what to do about the fault. */
   message?: string
+  /** The words Vale matched, so the note can point at the fault itself. */
+  match?: string
 }>
 
 type LineRepair = (line: string) => string
 
 const emojiPattern = /\p{Emoji_Presentation}/gu
 const labelPattern = /^\s*\*\*(?:Explain|Evidence|Point)\.\*\*\s*/
-const openerPattern = /^(?:Sure|Great question|Thanks|Thank you)\b[.,!]?\s*/i
+const openerPattern = /^(?:(?:Sure|Great question|Thanks|Thank you)\b[.,!]?|Right\s*[.,:;—–-])\s*/i
 const hedgePatterns: readonly RegExp[] = [
   /\b(?:and\s+)?it is important to note that\s+/gi,
   /\b(?:and\s+)?it should be noted that\s+/gi,
   /\bplease note that\s+/gi,
 ]
 const respellings: readonly (readonly [string, string])[] = [
-  ['behaviour', 'behavior'],
-  ['centre', 'center'],
-  ['colour', 'color'],
-  ['judgement', 'judgment'],
-  ['licence', 'license'],
-  ['organise', 'organize'],
+  ['behavior', 'behaviour'],
+  ['center', 'centre'],
+  ['color', 'colour'],
+  ['judgment', 'judgement'],
+  ['license', 'licence'],
+  ['organize', 'organise'],
 ]
 
 /** The rules a script cannot repair, because the sentence has to be written again. */
-const rulesNeedingAWriter: ReadonlySet<string> = new Set(['EditorialShall'])
+const rulesNeedingAWriter: ReadonlySet<string> = new Set(['GrammarShall'])
 
 /**
  * A newspaper writes a full stop where a dash starts a new thought with a
@@ -88,14 +90,14 @@ const repairEmDash: LineRepair = (line) =>
   )
 
 const repairsByRule: readonly (readonly [string, LineRepair])[] = [
-  ['EditorialEmoji', removeEmoji],
-  ['EditorialEmDash', repairEmDash],
-  ['EditorialLabel', removeLabel],
-  ['EditorialOpener', removeOpener],
-  ['EditorialHedge', removeHedges],
-  ['EditorialSpelling', respell],
-  ['EditorialPercent', writePerCent],
-  ['EditorialCommaAnd', removeCommaBeforeAnd],
+  ['GrammarEmoji', removeEmoji],
+  ['GrammarEmDash', repairEmDash],
+  ['GrammarLabel', removeLabel],
+  ['GrammarOpener', removeOpener],
+  ['GrammarHedge', removeHedges],
+  ['GrammarSpelling', respell],
+  ['GrammarPercent', writePerCent],
+  ['GrammarCommaAnd', removeCommaBeforeAnd],
 ]
 
 function repairLine(line: string, rules: ReadonlySet<string>): string {
