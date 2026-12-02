@@ -4,6 +4,7 @@ import { defineProfile } from '../../../platform/domain/profile/profile'
 import { builtinProfileModel } from '../../../platform/domain/profile/pi-model-reference'
 import { definePiProfile } from '../../../platform/domain/profile/pi-profile-extension'
 import { installPageCheck } from '../prose/check-page'
+import { installReplyCheck } from '../prose/check-reply'
 
 export const profile = defineProfile({
   name: 'vale-grammar',
@@ -20,6 +21,7 @@ const profileExtension = definePiProfile(import.meta.url, profile)
 const extension: ExtensionFactory = (pi: ExtensionAPI): void => {
   void profileExtension(pi)
   installPageCheck(pi, profileExtension.profileRoot)
+  installReplyCheck(pi)
 }
 
 export default Object.assign(extension, {

@@ -3,10 +3,24 @@ import { isAbsolute, join, resolve } from 'node:path'
 import { withFileMutationQueue, type ExtensionAPI } from '@earendil-works/pi-coding-agent'
 import { buildFaultNote } from './fault-note'
 import { KeptVersions, shouldRestoreTheKeptVersion } from './keep-the-good-version'
-import { repairProse } from './repair-prose'
+import { repairProse, type ProseAlert } from './repair-prose'
 import { readProseAlerts } from './run-vale'
+import { longSectionAlerts } from './section-length'
 
 const toolsThatWriteAFile: ReadonlySet<string> = new Set(['write', 'edit'])
+
+/**
+ * Vale reads one paragraph at a time, so it cannot see that a section runs
+ * long. The sections are counted here, and the faults they add reach the agent
+ * in the same note as the faults Vale found.
+ */
+async function readAllAlerts(configPath: string, filePath: string): Promise<readonly ProseAlert[]> {
+  const [valeAlerts, markdown] = await Promise.all([
+    readProseAlerts(configPath, filePath),
+    readFile(filePath, 'utf8'),
+  ])
+  return [...valeAlerts, ...longSectionAlerts(markdown)]
+}
 
 /**
  * Repairs what a rule can prove, and keeps the version with the fewest faults.
@@ -20,7 +34,7 @@ async function checkDocument(
 ): Promise<string | undefined> {
   return withFileMutationQueue(filePath, async () => {
     const written = await readFile(filePath, 'utf8')
-    const alerts = await readProseAlerts(configPath, filePath)
+    const alerts = [...(await readProseAlerts(configPath, filePath)), ...longSectionAlerts(written)]
     const repaired = repairProse(written, alerts)
     const repairChangedTheText = repaired !== written
     if (repairChangedTheText) {
@@ -29,12 +43,12 @@ async function checkDocument(
     // A repair edits the line that a rule reported, so the report is not proof
     // that the rule passes now. The repaired document is read again, because a
     // fault the repair did not fix has to reach the agent.
-    const leftover = repairChangedTheText ? await readProseAlerts(configPath, filePath) : alerts
+    const leftover = repairChangedTheText ? await readAllAlerts(configPath, filePath) : alerts
     const kept = versions.read(filePath)
 
     if (kept && shouldRestoreTheKeptVersion(kept, leftover.length)) {
       await writeFile(filePath, kept.text, 'utf8')
-      const keptAlerts = await readProseAlerts(configPath, filePath)
+      const keptAlerts = await readAllAlerts(configPath, filePath)
       return keptAlerts.length === 0 ? undefined : buildFaultNote(filePath, keptAlerts, true)
     }
 
