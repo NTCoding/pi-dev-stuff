@@ -10,6 +10,7 @@ tokens:
   - '\bcarried\b'
   - '\bholds\b'
   - '\bsits\b'
+  - '\bsettles\b'
   - '\bname\b'
   - '\bnames\b'
   - '\bmisfits\b'
