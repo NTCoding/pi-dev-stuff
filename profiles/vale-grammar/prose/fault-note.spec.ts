@@ -57,10 +57,10 @@ describe('the note the agent receives', () => {
 })
 
 describe('the faults a script cannot repair', () => {
-  it('keeps a rule that needs a writer', () => {
-    const text = 'The system shall store it.'
+  it('keeps a fault whose line the repair left alone', () => {
+    const text = 'The README holds the list.'
     const leftover = unrepairedAlerts(text, text, [
-      { check: 'Grammar.GrammarShall', line: 1, message: 'Say what it does.' },
+      { check: 'Grammar.GrammarBannedWord', line: 1, message: 'Choose a word that fits.' },
     ])
 
     expect(leftover).toHaveLength(1)

@@ -28,9 +28,6 @@ const respellings: readonly (readonly [string, string])[] = [
   ['organize', 'organise'],
 ]
 
-/** The rules a script cannot repair, because the sentence has to be written again. */
-const rulesNeedingAWriter: ReadonlySet<string> = new Set(['GrammarShall'])
-
 /**
  * A newspaper writes a full stop where a dash starts a new thought with a
  * capital letter, and a comma where it continues the same sentence.
@@ -110,12 +107,8 @@ function rulesOnLine(alerts: readonly ProseAlert[], line: number): ReadonlySet<s
 }
 
 /**
- * Repairs every fault that a rule can name and a string edit can fix, and
- * leaves the rules that need a sentence written again.
- */
-/**
- * The faults a script cannot repair: the rules that need a sentence written
- * again, and any fault whose line came through the repair unchanged.
+ * The faults a script cannot fix, which are the faults whose line came
+ * through the repair unchanged.
  */
 export function unrepairedAlerts(
   before: string,
@@ -124,21 +117,15 @@ export function unrepairedAlerts(
 ): readonly ProseAlert[] {
   const linesBefore = before.split('\n')
   const linesAfter = after.split('\n')
-  return alerts.filter((alert) => {
-    if (rulesNeedingAWriter.has(ruleName(alert.check))) {
-      return true
-    }
-    return linesBefore[alert.line - 1] === linesAfter[alert.line - 1]
-  })
+  return alerts.filter((alert) => linesBefore[alert.line - 1] === linesAfter[alert.line - 1])
 }
 
 export function repairProse(text: string, alerts: readonly ProseAlert[]): string {
-  const repairable = alerts.filter((alert) => !rulesNeedingAWriter.has(ruleName(alert.check)))
-  if (repairable.length === 0) {
+  if (alerts.length === 0) {
     return text
   }
   return text
     .split('\n')
-    .map((line, index) => repairLine(line, rulesOnLine(repairable, index + 1)))
+    .map((line, index) => repairLine(line, rulesOnLine(alerts, index + 1)))
     .join('\n')
 }
