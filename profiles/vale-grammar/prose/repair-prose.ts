@@ -1,3 +1,10 @@
+import {
+  matchCase,
+  phraseReplacements,
+  replaceThePhrasesOnTheLine,
+  type PhraseReplacement,
+} from './phrase-replacements'
+
 export type ProseAlert = Readonly<{
   /** The Vale check that reported the fault, such as "Editorial.GrammarEmoji". */
   check: string
@@ -44,13 +51,6 @@ function tidySpaces(line: string): string {
   return line.replaceAll(/(\S) {2,}/g, '$1 ').replaceAll(/ ([,.;:])/g, '$1')
 }
 
-function matchCase(replacement: string, original: string): string {
-  const first = original.charAt(0)
-  const isCapital =
-    first.length > 0 && first === first.toUpperCase() && first !== first.toLowerCase()
-  return isCapital ? replacement.charAt(0).toUpperCase() + replacement.slice(1) : replacement
-}
-
 const removeEmoji: LineRepair = (line) => tidySpaces(line.replaceAll(emojiPattern, ''))
 
 const removeLabel: LineRepair = (line) => line.replace(labelPattern, '')
@@ -76,70 +76,10 @@ const respell: LineRepair = (line) =>
 
 const writePerCent: LineRepair = (line) => tidySpaces(line.replaceAll('%', ' per cent'))
 
-type PhraseReplacement = Readonly<{
-  phrase: string
-  replacement: string
-}>
-
-/**
- * The fix belongs to a phrase rather than to a rule, so a rule holds as many
- * phrases as the construction has. Vale reports the words it matched, so the
- * phrase is only replaced when a rule reported that phrase on the line.
- *
- * Only a form is put right here. The word that joins 2 clauses is not, because
- * it depends on what the sentence means: "and", "which", "then", "so" and
- * "because" all fit somewhere, and a script that writes one of them breaks the
- * sentences where another belongs. The fault note asks the writer for that
- * word instead.
- */
-const phraseReplacements: readonly PhraseReplacement[] = [
-  { phrase: 'need no', replacement: "don't need any" },
-  { phrase: 'misfits', replacement: "doesn't fit" },
-  { phrase: 'wants', replacement: 'requires' },
-  { phrase: 'wrong', replacement: 'incorrect' },
-  { phrase: 'cannot', replacement: "can't" },
-  { phrase: 'can not', replacement: "can't" },
-  { phrase: 'could not', replacement: "couldn't" },
-  { phrase: 'did not', replacement: "didn't" },
-  { phrase: 'do not', replacement: "don't" },
-  { phrase: 'does not', replacement: "doesn't" },
-  { phrase: 'had not', replacement: "hadn't" },
-  { phrase: 'has not', replacement: "hasn't" },
-  { phrase: 'have not', replacement: "haven't" },
-  { phrase: 'is not', replacement: "isn't" },
-  { phrase: 'should not', replacement: "shouldn't" },
-  { phrase: 'was not', replacement: "wasn't" },
-  { phrase: 'were not', replacement: "weren't" },
-  { phrase: 'will not', replacement: "won't" },
-  { phrase: 'would not', replacement: "wouldn't" },
-]
-
 /** Vale reports the words as the page spells them, so the case is not compared. */
 function reportedReplacements(alerts: readonly ProseAlert[]): readonly PhraseReplacement[] {
   return phraseReplacements.filter(({ phrase }) =>
     alerts.some((alert) => alert.match?.trim().toLowerCase() === phrase),
-  )
-}
-
-function escapeForRegExp(phrase: string): string {
-  return phrase.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-/**
- * Replaces every phrase a rule reported, whatever its case. A word that opens a
- * sentence keeps its capital letter, so a replacement never starts a sentence
- * in lower case.
- */
-function replaceThePhrasesOnTheLine(
-  line: string,
-  replacements: readonly PhraseReplacement[],
-): string {
-  return replacements.reduce(
-    (current, { phrase, replacement }) =>
-      current.replaceAll(new RegExp(escapeForRegExp(phrase), 'gi'), (match: string) =>
-        matchCase(replacement, match),
-      ),
-    line,
   )
 }
 
@@ -158,7 +98,40 @@ const repairEmDash: LineRepair = (line) =>
       : `${before}, ${after}`,
   )
 
+/**
+ * The base form of a verb that carries the negative on the noun, so that
+ * "leaks nothing" can be written as "doesn't leak anything".
+ */
+function baseForm(thirdPerson: string): string {
+  const verb = thirdPerson.toLowerCase()
+  if (verb === 'has') {
+    return 'have'
+  }
+  if (verb.endsWith('ies')) {
+    return `${verb.slice(0, -3)}y`
+  }
+  if (/(?:sses|shes|ches|xes|zes|oes)$/.test(verb)) {
+    return verb.slice(0, -2)
+  }
+  return verb.slice(0, -1)
+}
+
+/**
+ * Puts the negative on the verb, where a person puts it. A copula takes its own
+ * negation, so "is nothing" becomes "isn't anything" rather than "doesn't be
+ * anything".
+ */
+const putTheNegativeOnTheVerb: LineRepair = (line) =>
+  line.replaceAll(/\b(\w+) nothing\b/gi, (match: string, verb: string) => {
+    const lower = verb.toLowerCase()
+    if (lower === 'is' || lower === 'was') {
+      return matchCase(`${lower}n't anything`, match)
+    }
+    return matchCase(`doesn't ${baseForm(verb)} anything`, match)
+  })
+
 const repairsByRule: readonly (readonly [string, LineRepair])[] = [
+  ['GrammarNegativeIncorporation', putTheNegativeOnTheVerb],
   ['GrammarEmoji', removeEmoji],
   ['GrammarEmDash', repairEmDash],
   ['GrammarLabel', removeLabel],
