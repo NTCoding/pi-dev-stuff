@@ -76,6 +76,31 @@ const respell: LineRepair = (line) =>
 
 const writePerCent: LineRepair = (line) => tidySpaces(line.replaceAll('%', ' per cent'))
 
+/**
+ * The fix belongs to a phrase rather than to a rule, so a rule holds as many
+ * phrases as the construction has. Vale reports the words it matched, so the
+ * phrase is only replaced when a rule reported that phrase on the line.
+ *
+ * "while" is the connection that fits most of the places a comma followed by
+ * "and" turns up, because the second half usually contrasts with the first.
+ * Where it doesn't, the agent rewrites the clause. The negator belongs on the
+ * verb, and the noun takes "any" after it.
+ */
+const replacementsByPhrase: readonly (readonly [string, string])[] = [
+  [', and', ', while'],
+  ['need no', "don't need any"],
+]
+
+function replaceThePhrasesOnTheLine(line: string, alerts: readonly ProseAlert[]): string {
+  return replacementsByPhrase.reduce(
+    (current, [phrase, replacement]) =>
+      alerts.some((alert) => alert.match?.trim() === phrase)
+        ? current.replaceAll(phrase, replacement)
+        : current,
+    line,
+  )
+}
+
 const repairEmDash: LineRepair = (line) =>
   line.replaceAll(emDashPattern, (_match: string, before: string, after: string) =>
     after === after.toUpperCase() && after !== after.toLowerCase()
@@ -93,17 +118,17 @@ const repairsByRule: readonly (readonly [string, LineRepair])[] = [
   ['GrammarPercent', writePerCent],
 ]
 
-function repairLine(line: string, rules: ReadonlySet<string>): string {
-  return repairsByRule.reduce(
+function repairLine(line: string, alerts: readonly ProseAlert[]): string {
+  const rules = new Set(alerts.map((alert) => ruleName(alert.check)))
+  const withTheRuleRepairs = repairsByRule.reduce(
     (current, [rule, repair]) => (rules.has(rule) ? repair(current) : current),
     line,
   )
+  return replaceThePhrasesOnTheLine(withTheRuleRepairs, alerts)
 }
 
-function rulesOnLine(alerts: readonly ProseAlert[], line: number): ReadonlySet<string> {
-  return new Set(
-    alerts.filter((alert) => alert.line === line).map((alert) => ruleName(alert.check)),
-  )
+function alertsOnLine(alerts: readonly ProseAlert[], line: number): readonly ProseAlert[] {
+  return alerts.filter((alert) => alert.line === line)
 }
 
 /**
@@ -126,6 +151,6 @@ export function repairProse(text: string, alerts: readonly ProseAlert[]): string
   }
   return text
     .split('\n')
-    .map((line, index) => repairLine(line, rulesOnLine(alerts, index + 1)))
+    .map((line, index) => repairLine(line, alertsOnLine(alerts, index + 1)))
     .join('\n')
 }

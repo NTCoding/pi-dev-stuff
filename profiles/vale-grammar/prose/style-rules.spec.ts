@@ -1,0 +1,64 @@
+import { execFile } from 'node:child_process'
+import { mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { describe, expect, it } from 'vitest'
+import { readProseAlerts } from './run-vale'
+
+const execFileAsync = promisify(execFile)
+const configPath = fileURLToPath(new URL('../.vale.ini', import.meta.url))
+
+/** Vale is a separate binary, so a machine without it reports no rule at all. */
+async function valeIsInstalled(): Promise<boolean> {
+  try {
+    await execFileAsync('vale', ['--version'])
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** The checks that report a line of prose, which is what a rule is. */
+async function checksOn(prose: string): Promise<readonly string[]> {
+  const folder = await mkdtemp(join(tmpdir(), 'vale-style-rules-'))
+  const filePath = join(folder, 'page.md')
+  await writeFile(filePath, `# A page\n\n${prose}\n`, 'utf8')
+  const alerts = await readProseAlerts(configPath, filePath)
+  return alerts.map((alert) => alert.check)
+}
+
+describe.skipIf(!(await valeIsInstalled()))('the style rules', () => {
+  it('gives ", and" its own rule, so that one rule carries one fix', async () => {
+    const checks = await checksOn('The rule bans one form, and the other 3 still pass.')
+
+    expect(checks).toContain('Grammar.GrammarCommaAnd')
+    expect(checks).not.toContain('Grammar.GrammarCommaJoin')
+  })
+
+  it('leaves ", with" to the shared comma rule', async () => {
+    const checks = await checksOn('The job stops on the 3rd attempt, with a note in the log.')
+
+    expect(checks).toContain('Grammar.GrammarCommaJoin')
+    expect(checks).not.toContain('Grammar.GrammarCommaAnd')
+  })
+
+  it('reports the negative that sits on the noun phrase', async () => {
+    expect(await checksOn('The rows that need no retry pass.')).toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+    expect(await checksOn('The rows that need any retry pass.')).not.toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+  })
+
+  it('bans the word bites and lets the other forms of the verb through', async () => {
+    expect(await checksOn('The extra clause bites the reader.')).toContain(
+      'Grammar.GrammarBannedWord',
+    )
+    expect(await checksOn('The extra clause can bite. A bitten clause.')).not.toContain(
+      'Grammar.GrammarBannedWord',
+    )
+  })
+})

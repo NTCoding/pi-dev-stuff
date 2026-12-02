@@ -3,5 +3,4 @@ message: '"%s" puts a vague word where an accurate connection belongs. Write the
 level: error
 nonword: true
 tokens:
-  - ', and '
   - ', with '

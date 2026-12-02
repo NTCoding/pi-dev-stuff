@@ -70,6 +70,54 @@ describe('repairing prose', () => {
     )
   })
 
+  it('writes ", while" in place of the ", and" that Vale reported', () => {
+    expect(
+      repairProse('The rule bans one form, and the other 3 still pass.', [
+        { check: 'Grammar.GrammarCommaAnd', line: 1, match: ', and ' },
+      ]),
+    ).toBe('The rule bans one form, while the other 3 still pass.')
+  })
+
+  it('repairs every ", and" on the line', () => {
+    expect(
+      repairProse('The rule bans one form, and it keeps the noun, and it keeps the verb.', [
+        { check: 'Grammar.GrammarCommaAnd', line: 1, match: ', and ' },
+      ]),
+    ).toBe('The rule bans one form, while it keeps the noun, while it keeps the verb.')
+  })
+
+  it('leaves a phrase that Vale did not report', () => {
+    const line = 'The rule bans one form, and the other 3 still pass.'
+    expect(
+      repairProse(line, [{ check: 'Grammar.GrammarCommaAnd', line: 1, match: ', with ' }]),
+    ).toBe(line)
+  })
+
+  it('puts the negative on the verb, where a person puts it', () => {
+    expect(
+      repairProse('The rows that need no retry pass.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'need no' },
+      ]),
+    ).toBe("The rows that don't need any retry pass.")
+  })
+
+  it('puts the negative on the verb in every phrase on the line', () => {
+    expect(
+      repairProse('The rows need no retry, the columns need no default.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'need no' },
+      ]),
+    ).toBe("The rows don't need any retry, the columns don't need any default.")
+  })
+
+  it('leaves a phrase that no replacement covers', () => {
+    const line = 'The job needs no retry.'
+    expect(
+      repairProse(line, [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'needs no' },
+      ]),
+    ).toBe(line)
+  })
+
   it('leaves a fault that no repair covers', () => {
     const line = 'The README holds the list.'
     expect(repairProse(line, [{ check: 'Grammar.GrammarBannedWord', line: 1 }])).toBe(line)
