@@ -1,5 +1,5 @@
 extends: existence
-message: '"%s" puts a comma and a vague word where a precise word or a clearer structure belongs. Pick a better word, such as also, yet, so or because, or write the ideas as separate sentences.'
+message: '"%s" puts a vague word where an accurate connection belongs. Write the connection that fits the context, such as also, yet, so or because, or start a new sentence.'
 level: error
 nonword: true
 tokens:

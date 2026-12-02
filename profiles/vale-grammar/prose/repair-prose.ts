@@ -79,9 +79,6 @@ const respell: LineRepair = (line) =>
 
 const writePerCent: LineRepair = (line) => tidySpaces(line.replaceAll('%', ' per cent'))
 
-/** A newspaper drops the comma before "and", whether the list has two items or more. */
-const removeCommaBeforeAnd: LineRepair = (line) => line.replaceAll(/, and /g, ' and ')
-
 const repairEmDash: LineRepair = (line) =>
   line.replaceAll(emDashPattern, (_match: string, before: string, after: string) =>
     after === after.toUpperCase() && after !== after.toLowerCase()
@@ -97,7 +94,6 @@ const repairsByRule: readonly (readonly [string, LineRepair])[] = [
   ['GrammarHedge', removeHedges],
   ['GrammarSpelling', respell],
   ['GrammarPercent', writePerCent],
-  ['GrammarCommaJoin', removeCommaBeforeAnd],
 ]
 
 function repairLine(line: string, rules: ReadonlySet<string>): string {

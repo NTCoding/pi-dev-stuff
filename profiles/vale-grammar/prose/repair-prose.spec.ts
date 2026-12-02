@@ -70,14 +70,6 @@ describe('repairing prose', () => {
     )
   })
 
-  it('drops the comma before the joining word', () => {
-    expect(
-      repairProse('It destroys the records, and it does not save space.', [
-        { check: 'Grammar.GrammarCommaJoin', line: 1 },
-      ]),
-    ).toBe('It destroys the records and it does not save space.')
-  })
-
   it('leaves a fault that needs the sentence written again', () => {
     const line = 'The system shall store the centre.'
     expect(repairProse(line, [{ check: 'Grammar.GrammarShall', line: 1 }])).toBe(line)
