@@ -12,6 +12,7 @@ tokens:
   - '\bsits\b'
   - '\bnames\b'
   - '\bsays\b'
+  - '\bearns\b'
   - '\bboasts\b'
   - '\bshowcases\b'
   - '\bunderscores\b'
