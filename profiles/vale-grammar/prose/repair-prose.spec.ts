@@ -102,6 +102,46 @@ describe('repairing prose', () => {
     ).toBe(line)
   })
 
+  it('writes the contraction in place of the full form', () => {
+    expect(
+      repairProse('It does not matter.', [
+        { check: 'Grammar.GrammarContraction', line: 1, match: 'does not' },
+      ]),
+    ).toBe("It doesn't matter.")
+  })
+
+  it('keeps the capital letter when the full form opens the sentence', () => {
+    expect(
+      repairProse('Does not matter.', [
+        { check: 'Grammar.GrammarContraction', line: 1, match: 'Does not' },
+      ]),
+    ).toBe("Doesn't matter.")
+  })
+
+  it('replaces the word that a rule reported, whatever its case', () => {
+    expect(
+      repairProse('The tool wants the row, and Wants it badly.', [
+        { check: 'Grammar.GrammarBannedWord', line: 1, match: 'wants' },
+      ]),
+    ).toBe('The tool requires the row, and Requires it badly.')
+  })
+
+  it('puts the article right when the word becomes incorrect', () => {
+    expect(
+      repairProse('A wrong word costs a minute.', [
+        { check: 'Grammar.GrammarBannedWord', line: 1, match: 'wrong' },
+      ]),
+    ).toBe('An incorrect word costs a minute.')
+  })
+
+  it('writes does not fit in place of misfits', () => {
+    expect(
+      repairProse('The label misfits the column.', [
+        { check: 'Grammar.GrammarBannedWord', line: 1, match: 'misfits' },
+      ]),
+    ).toBe("The label doesn't fit the column.")
+  })
+
   it('leaves a fault that no repair covers', () => {
     const line = 'The README holds the list.'
     expect(repairProse(line, [{ check: 'Grammar.GrammarBannedWord', line: 1 }])).toBe(line)

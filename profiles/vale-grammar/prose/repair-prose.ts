@@ -94,22 +94,61 @@ type PhraseReplacement = Readonly<{
  */
 const phraseReplacements: readonly PhraseReplacement[] = [
   { phrase: 'need no', replacement: "don't need any" },
+  { phrase: 'misfits', replacement: "doesn't fit" },
+  { phrase: 'wants', replacement: 'requires' },
+  { phrase: 'wrong', replacement: 'incorrect' },
+  { phrase: 'cannot', replacement: "can't" },
+  { phrase: 'can not', replacement: "can't" },
+  { phrase: 'could not', replacement: "couldn't" },
+  { phrase: 'did not', replacement: "didn't" },
+  { phrase: 'do not', replacement: "don't" },
+  { phrase: 'does not', replacement: "doesn't" },
+  { phrase: 'had not', replacement: "hadn't" },
+  { phrase: 'has not', replacement: "hasn't" },
+  { phrase: 'have not', replacement: "haven't" },
+  { phrase: 'is not', replacement: "isn't" },
+  { phrase: 'should not', replacement: "shouldn't" },
+  { phrase: 'was not', replacement: "wasn't" },
+  { phrase: 'were not', replacement: "weren't" },
+  { phrase: 'will not', replacement: "won't" },
+  { phrase: 'would not', replacement: "wouldn't" },
 ]
 
+/** Vale reports the words as the page spells them, so the case is not compared. */
 function reportedReplacements(alerts: readonly ProseAlert[]): readonly PhraseReplacement[] {
   return phraseReplacements.filter(({ phrase }) =>
-    alerts.some((alert) => alert.match?.trim() === phrase),
+    alerts.some((alert) => alert.match?.trim().toLowerCase() === phrase),
   )
 }
 
+function escapeForRegExp(phrase: string): string {
+  return phrase.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Replaces every phrase a rule reported, whatever its case. A word that opens a
+ * sentence keeps its capital letter, so a replacement never starts a sentence
+ * in lower case.
+ */
 function replaceThePhrasesOnTheLine(
   line: string,
   replacements: readonly PhraseReplacement[],
 ): string {
   return replacements.reduce(
-    (current, { phrase, replacement }) => current.replaceAll(phrase, replacement),
+    (current, { phrase, replacement }) =>
+      current.replaceAll(new RegExp(escapeForRegExp(phrase), 'gi'), (match: string) =>
+        matchCase(replacement, match),
+      ),
     line,
   )
+}
+
+/**
+ * "incorrect" opens on a vowel sound while "wrong" does not, so a sentence that
+ * swapped one for the other needs its article put right.
+ */
+function repairTheIncorrectArticle(line: string): string {
+  return line.replaceAll(/\b([Aa]) incorrect\b/g, '$1n incorrect')
 }
 
 const repairEmDash: LineRepair = (line) =>
@@ -135,7 +174,9 @@ function repairLine(line: string, alerts: readonly ProseAlert[]): string {
     (current, [rule, repair]) => (rules.has(rule) ? repair(current) : current),
     line,
   )
-  return replaceThePhrasesOnTheLine(withTheRuleRepairs, reportedReplacements(alerts))
+  return repairTheIncorrectArticle(
+    replaceThePhrasesOnTheLine(withTheRuleRepairs, reportedReplacements(alerts)),
+  )
 }
 
 function alertsOnLine(alerts: readonly ProseAlert[], line: number): readonly ProseAlert[] {

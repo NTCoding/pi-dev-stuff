@@ -1,0 +1,8 @@
+extends: existence
+message: '"%s" is the full form of a contraction, which a person says in its short form. Write the contraction.'
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:can|do|does|did|is|are|was|were|has|have|had|will|would|should|could) not\b'
+  - '\bcannot\b'

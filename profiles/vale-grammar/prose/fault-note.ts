@@ -24,6 +24,7 @@ export function buildFaultNote(
     'Rewrite only the sentences shown below.',
     'Do not change any other sentence, heading, list or code block in the document.',
     'If a repair is required anywhere else, leave it alone.',
+    'The check runs on every page you write, so avoid the same mistakes for the rest of the session rather than only on this page.',
   ].join(' ')
   const faults = alerts.map((alert) => {
     const words = alert.match ? `"${alert.match}", ` : ''

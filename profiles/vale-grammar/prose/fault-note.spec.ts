@@ -45,6 +45,14 @@ describe('the note the agent receives', () => {
     expect(note).toContain('Do not change any other sentence, heading, list or code block')
   })
 
+  it('asks the agent to avoid the same mistakes for the rest of the session', () => {
+    const note = buildFaultNote('/pad/pages/notes.md', [
+      { check: 'Grammar.GrammarLongSentence', line: 5, message: 'Split it.' },
+    ])
+
+    expect(note).toContain('avoid the same mistakes for the rest of the session')
+  })
+
   it('says when the document was put back', () => {
     const note = buildFaultNote(
       '/pad/pages/notes.md',
