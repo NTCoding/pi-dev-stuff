@@ -9,12 +9,9 @@ import type {
 } from '@earendil-works/pi-coding-agent'
 import { parseProfileCatalog, type ProfileCatalogEntry } from '../../domain/profile/profile-catalog'
 import { buildProfileSystemPrompt } from '../../domain/profile/profile-system-prompt'
+import { installPiExtension } from '../../infra/pi/extension-install'
 import { ProfileChooserError } from './profile-chooser-errors'
-import {
-  installProfileRuntime,
-  buildSkillsPrompt,
-  readProfileSystemPrompt,
-} from './profile-runtime'
+import { buildSkillsPrompt, readProfileSystemPrompt } from './profile-runtime'
 
 const profileChoiceEntryType = 'pi-dev-stuff-profile-choice'
 
@@ -106,11 +103,22 @@ async function selectProfile(
   return selectedEntry
 }
 
-function applyProfile(
+/**
+ * Applies a profile by installing the extension that the profile ships, which
+ * installs the profile runtime itself: the system prompt, the global prompts,
+ * the footer, and every tool and handler the profile adds. Installing the
+ * runtime here instead would leave the profile half applied, with its voice in
+ * place and none of its enforcement.
+ *
+ * The extension is installed before the defaults, so a profile that fails to
+ * load leaves the session as it was.
+ */
+async function applyProfile(
   pi: ExtensionAPI,
   catalogEntry: ProfileCatalogEntry,
   thinkingLevelIsOwnedByUser: boolean,
-): void {
+): Promise<void> {
+  await installPiExtension(pi, join(catalogEntry.profileRoot, 'extensions', 'profile.ts'))
   const defaults = catalogEntry.profile.defaults
   // The model and, over RPC, the thinking level belong to the user and the
   // host: RPC hosts always set a thinking level before the first turn, and
@@ -123,12 +131,6 @@ function applyProfile(
   if (defaults?.tools) {
     pi.setActiveTools([...defaults.tools])
   }
-
-  installProfileRuntime(pi, {
-    profile: catalogEntry.profile,
-    profileRoot: catalogEntry.profileRoot,
-    systemPrompt: readProfileSystemPrompt(catalogEntry.profileRoot),
-  })
 }
 
 export type ProfileChooserOptions = Readonly<{
@@ -144,17 +146,61 @@ export function defineProfileChooser(options: ProfileChooserOptions): ExtensionF
       return
     }
 
-    const installed: { profileName: string | undefined } = { profileName: undefined }
-    const applyChosenProfile = (
+    const installed: {
+      profileName: string | undefined
+      failure: ProfileChooserError | undefined
+    } = { profileName: undefined, failure: undefined }
+
+    // A profile is never half applied. Once its extensions fail to load, every
+    // turn fails until one loads, because a session that runs without them
+    // silently drops the tools and the rules that the profile promises.
+    pi.on('before_agent_start', () => {
+      if (installed.failure) {
+        throw installed.failure
+      }
+      return undefined
+    })
+
+    const recordProfileFailure = (reason: string): ProfileChooserError => {
+      installed.failure = new ProfileChooserError(reason)
+      console.error(`[profile-chooser] ${installed.failure.message}`)
+      return installed.failure
+    }
+
+    const readCatalog = async (): Promise<readonly ProfileCatalogEntry[]> => {
+      try {
+        return await loadProfileCatalogViaExec(
+          pi,
+          options.repositoryRoot,
+          options.profilesDirectory,
+        )
+      } catch (error: unknown) {
+        const reason = error instanceof Error ? error.message : String(error)
+        throw recordProfileFailure(
+          `No profile could be applied, because the profile catalog did not load. ${reason}`,
+        )
+      }
+    }
+
+    const applyChosenProfile = async (
       context: ExtensionContext,
       catalogEntry: ProfileCatalogEntry,
       recordChoice: boolean,
-    ): void => {
+    ): Promise<void> => {
       if (installed.profileName === catalogEntry.profile.name) {
         return
       }
 
-      applyProfile(pi, catalogEntry, context.mode === 'rpc')
+      try {
+        await applyProfile(pi, catalogEntry, context.mode === 'rpc')
+      } catch (error: unknown) {
+        const reason = error instanceof Error ? error.message : String(error)
+        throw recordProfileFailure(
+          `The profile "${catalogEntry.profile.name}" was not applied, because its extensions did not load. ${reason}`,
+        )
+      }
+
+      installed.failure = undefined
       if (recordChoice) {
         pi.appendEntry(profileChoiceEntryType, { name: catalogEntry.profile.name })
       }
@@ -169,21 +215,17 @@ export function defineProfileChooser(options: ProfileChooserOptions): ExtensionF
     // extensions, so a startup dialog would deadlock. There the chooser
     // asks at the first agent turn, when the host can answer.
     pi.on('session_start', async (_event, context) => {
-      const catalog = await loadProfileCatalogViaExec(
-        pi,
-        options.repositoryRoot,
-        options.profilesDirectory,
-      )
+      const catalog = await readCatalog()
       const rememberedEntry = findRememberedProfile(catalog, context.sessionManager.getEntries())
       if (rememberedEntry) {
-        applyChosenProfile(context, rememberedEntry, false)
+        await applyChosenProfile(context, rememberedEntry, false)
         return
       }
 
       if (context.mode === 'tui') {
         const selected = await selectProfile(context, catalog)
         if (selected) {
-          applyChosenProfile(context, selected, true)
+          await applyChosenProfile(context, selected, true)
         }
       }
     })
@@ -200,18 +242,14 @@ export function defineProfileChooser(options: ProfileChooserOptions): ExtensionF
         return undefined
       }
 
-      const catalog = await loadProfileCatalogViaExec(
-        pi,
-        options.repositoryRoot,
-        options.profilesDirectory,
-      )
+      const catalog = await readCatalog()
       const rememberedEntry = findRememberedProfile(catalog, context.sessionManager.getEntries())
       const selected = rememberedEntry ?? (await selectProfile(context, catalog))
       if (!selected) {
         return undefined
       }
 
-      applyChosenProfile(context, selected, rememberedEntry === undefined)
+      await applyChosenProfile(context, selected, rememberedEntry === undefined)
       return {
         systemPrompt: buildProfileSystemPrompt({
           profilePrompt: readProfileSystemPrompt(selected.profileRoot),
@@ -226,18 +264,14 @@ export function defineProfileChooser(options: ProfileChooserOptions): ExtensionF
     pi.registerCommand('profile', {
       description: 'Switch the active profile for this session',
       handler: async (_arguments, context) => {
-        const catalog = await loadProfileCatalogViaExec(
-          pi,
-          options.repositoryRoot,
-          options.profilesDirectory,
-        )
+        const catalog = await readCatalog()
         const selected = await selectProfile(context, catalog)
         if (!selected) {
           return
         }
 
         const switching = installed.profileName !== selected.profile.name
-        applyChosenProfile(context, selected, true)
+        await applyChosenProfile(context, selected, true)
         if (switching) {
           context.ui.notify(
             `Profile switched to "${selected.profile.name}". The new profile applies from the next message.`,
