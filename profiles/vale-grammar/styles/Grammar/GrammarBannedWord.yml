@@ -1,0 +1,11 @@
+extends: existence
+message: '"%s" is a banned word because it is overused by AI. Choose a word that is accurate for the context.'
+level: error
+ignorecase: true
+tokens:
+  - '\breaches\b'
+  - '\breached\b'
+  - '\blands\b'
+  - '\bcarries\b'
+  - '\bholds\b'
+  - '\bsits\b'
