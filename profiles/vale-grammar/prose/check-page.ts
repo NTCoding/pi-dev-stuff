@@ -4,6 +4,7 @@ import { withFileMutationQueue, type ExtensionAPI } from '@earendil-works/pi-cod
 import { buildFaultNote } from './fault-note'
 import { KeptVersions, shouldRestoreTheKeptVersion } from './keep-the-good-version'
 import { repairProse, type ProseAlert } from './repair-prose'
+import { buildRepairNote } from './repair-note'
 import { readProseAlerts } from './run-vale'
 import { longSectionAlerts } from './section-length'
 
@@ -22,10 +23,17 @@ async function readAllAlerts(configPath: string, filePath: string): Promise<read
   return [...valeAlerts, ...longSectionAlerts(markdown)]
 }
 
+/** Joins the notes an agent has to read, and reports no note when there are none. */
+function joinNotes(notes: readonly (string | undefined)[]): string | undefined {
+  const written = notes.filter((note) => note !== undefined)
+  return written.length === 0 ? undefined : written.join('\n\n')
+}
+
 /**
  * Repairs what a rule can prove, and keeps the version with the fewest faults.
  * A write that leaves more faults than the kept version is put back, and the
- * agent is told why.
+ * agent is told why. Every repair that chose a word reaches the agent too,
+ * because a script cannot know whether the word fits the sentence.
  */
 async function checkDocument(
   configPath: string,
@@ -36,9 +44,9 @@ async function checkDocument(
     const written = await readFile(filePath, 'utf8')
     const alerts = [...(await readProseAlerts(configPath, filePath)), ...longSectionAlerts(written)]
     const repaired = repairProse(written, alerts)
-    const repairChangedTheText = repaired !== written
+    const repairChangedTheText = repaired.text !== written
     if (repairChangedTheText) {
-      await writeFile(filePath, repaired, 'utf8')
+      await writeFile(filePath, repaired.text, 'utf8')
     }
     // A repair edits the line that a rule reported, so the report is not proof
     // that the rule passes now. The repaired document is read again, because a
@@ -52,8 +60,13 @@ async function checkDocument(
       return keptAlerts.length === 0 ? undefined : buildFaultNote(filePath, keptAlerts, true)
     }
 
-    versions.keep(filePath, repaired, leftover.length)
-    return leftover.length === 0 ? undefined : buildFaultNote(filePath, leftover)
+    versions.keep(filePath, repaired.text, leftover.length)
+    return joinNotes([
+      repaired.chosenConnections.length === 0
+        ? undefined
+        : buildRepairNote(filePath, repaired.chosenConnections),
+      leftover.length === 0 ? undefined : buildFaultNote(filePath, leftover),
+    ])
   })
 }
 

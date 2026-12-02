@@ -76,6 +76,29 @@ const respell: LineRepair = (line) =>
 
 const writePerCent: LineRepair = (line) => tidySpaces(line.replaceAll('%', ' per cent'))
 
+type PhraseReplacement = Readonly<{
+  phrase: string
+  replacement: string
+  /**
+   * Whether the replacement picks a word whose meaning only the writer can
+   * confirm, which is a connection between 2 clauses rather than a form.
+   */
+  chosenByTheScript: boolean
+}>
+
+/** A connection the script chose, which only the writer can confirm. */
+export type ChosenConnection = Readonly<{
+  line: number
+  phrase: string
+  replacement: string
+}>
+
+export type ProseRepair = Readonly<{
+  text: string
+  /** The sentences where the script picked the word that joins the clauses. */
+  chosenConnections: readonly ChosenConnection[]
+}>
+
 /**
  * The fix belongs to a phrase rather than to a rule, so a rule holds as many
  * phrases as the construction has. Vale reports the words it matched, so the
@@ -86,17 +109,23 @@ const writePerCent: LineRepair = (line) => tidySpaces(line.replaceAll('%', ' per
  * Where it doesn't, the agent rewrites the clause. The negator belongs on the
  * verb, and the noun takes "any" after it.
  */
-const replacementsByPhrase: readonly (readonly [string, string])[] = [
-  [', and', ', while'],
-  ['need no', "don't need any"],
+const phraseReplacements: readonly PhraseReplacement[] = [
+  { phrase: ', and', replacement: ', while', chosenByTheScript: true },
+  { phrase: 'need no', replacement: "don't need any", chosenByTheScript: false },
 ]
 
-function replaceThePhrasesOnTheLine(line: string, alerts: readonly ProseAlert[]): string {
-  return replacementsByPhrase.reduce(
-    (current, [phrase, replacement]) =>
-      alerts.some((alert) => alert.match?.trim() === phrase)
-        ? current.replaceAll(phrase, replacement)
-        : current,
+function reportedReplacements(alerts: readonly ProseAlert[]): readonly PhraseReplacement[] {
+  return phraseReplacements.filter(({ phrase }) =>
+    alerts.some((alert) => alert.match?.trim() === phrase),
+  )
+}
+
+function replaceThePhrasesOnTheLine(
+  line: string,
+  replacements: readonly PhraseReplacement[],
+): string {
+  return replacements.reduce(
+    (current, { phrase, replacement }) => current.replaceAll(phrase, replacement),
     line,
   )
 }
@@ -118,13 +147,22 @@ const repairsByRule: readonly (readonly [string, LineRepair])[] = [
   ['GrammarPercent', writePerCent],
 ]
 
-function repairLine(line: string, alerts: readonly ProseAlert[]): string {
+type RepairedLine = Readonly<{
+  text: string
+  chosenConnections: readonly PhraseReplacement[]
+}>
+
+function repairLine(line: string, alerts: readonly ProseAlert[]): RepairedLine {
   const rules = new Set(alerts.map((alert) => ruleName(alert.check)))
   const withTheRuleRepairs = repairsByRule.reduce(
     (current, [rule, repair]) => (rules.has(rule) ? repair(current) : current),
     line,
   )
-  return replaceThePhrasesOnTheLine(withTheRuleRepairs, alerts)
+  const replacements = reportedReplacements(alerts)
+  return {
+    text: replaceThePhrasesOnTheLine(withTheRuleRepairs, replacements),
+    chosenConnections: replacements.filter((replacement) => replacement.chosenByTheScript),
+  }
 }
 
 function alertsOnLine(alerts: readonly ProseAlert[], line: number): readonly ProseAlert[] {
@@ -145,12 +183,23 @@ export function unrepairedAlerts(
   return alerts.filter((alert) => linesBefore[alert.line - 1] === linesAfter[alert.line - 1])
 }
 
-export function repairProse(text: string, alerts: readonly ProseAlert[]): string {
+export function repairProse(text: string, alerts: readonly ProseAlert[]): ProseRepair {
   if (alerts.length === 0) {
-    return text
+    return { text, chosenConnections: [] }
   }
-  return text
+
+  const repairedLines = text
     .split('\n')
     .map((line, index) => repairLine(line, alertsOnLine(alerts, index + 1)))
-    .join('\n')
+
+  return {
+    text: repairedLines.map((repaired) => repaired.text).join('\n'),
+    chosenConnections: repairedLines.flatMap((repaired, index) =>
+      repaired.chosenConnections.map((connection) => ({
+        line: index + 1,
+        phrase: connection.phrase,
+        replacement: connection.replacement,
+      })),
+    ),
+  }
 }
