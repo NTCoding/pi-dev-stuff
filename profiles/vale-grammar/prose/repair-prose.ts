@@ -79,24 +79,6 @@ const writePerCent: LineRepair = (line) => tidySpaces(line.replaceAll('%', ' per
 type PhraseReplacement = Readonly<{
   phrase: string
   replacement: string
-  /**
-   * Whether the replacement picks a word whose meaning only the writer can
-   * confirm, which is a connection between 2 clauses rather than a form.
-   */
-  chosenByTheScript: boolean
-}>
-
-/** A connection the script chose, which only the writer can confirm. */
-export type ChosenConnection = Readonly<{
-  line: number
-  phrase: string
-  replacement: string
-}>
-
-export type ProseRepair = Readonly<{
-  text: string
-  /** The sentences where the script picked the word that joins the clauses. */
-  chosenConnections: readonly ChosenConnection[]
 }>
 
 /**
@@ -104,14 +86,14 @@ export type ProseRepair = Readonly<{
  * phrases as the construction has. Vale reports the words it matched, so the
  * phrase is only replaced when a rule reported that phrase on the line.
  *
- * "while" is the connection that fits most of the places a comma followed by
- * "and" turns up, because the second half usually contrasts with the first.
- * Where it doesn't, the agent rewrites the clause. The negator belongs on the
- * verb, and the noun takes "any" after it.
+ * Only a form is put right here. The word that joins 2 clauses is not, because
+ * it depends on what the sentence means: "and", "which", "then", "so" and
+ * "because" all fit somewhere, and a script that writes one of them breaks the
+ * sentences where another belongs. The fault note asks the writer for that
+ * word instead.
  */
 const phraseReplacements: readonly PhraseReplacement[] = [
-  { phrase: ', and', replacement: ', while', chosenByTheScript: true },
-  { phrase: 'need no', replacement: "don't need any", chosenByTheScript: false },
+  { phrase: 'need no', replacement: "don't need any" },
 ]
 
 function reportedReplacements(alerts: readonly ProseAlert[]): readonly PhraseReplacement[] {
@@ -147,22 +129,13 @@ const repairsByRule: readonly (readonly [string, LineRepair])[] = [
   ['GrammarPercent', writePerCent],
 ]
 
-type RepairedLine = Readonly<{
-  text: string
-  chosenConnections: readonly PhraseReplacement[]
-}>
-
-function repairLine(line: string, alerts: readonly ProseAlert[]): RepairedLine {
+function repairLine(line: string, alerts: readonly ProseAlert[]): string {
   const rules = new Set(alerts.map((alert) => ruleName(alert.check)))
   const withTheRuleRepairs = repairsByRule.reduce(
     (current, [rule, repair]) => (rules.has(rule) ? repair(current) : current),
     line,
   )
-  const replacements = reportedReplacements(alerts)
-  return {
-    text: replaceThePhrasesOnTheLine(withTheRuleRepairs, replacements),
-    chosenConnections: replacements.filter((replacement) => replacement.chosenByTheScript),
-  }
+  return replaceThePhrasesOnTheLine(withTheRuleRepairs, reportedReplacements(alerts))
 }
 
 function alertsOnLine(alerts: readonly ProseAlert[], line: number): readonly ProseAlert[] {
@@ -183,23 +156,12 @@ export function unrepairedAlerts(
   return alerts.filter((alert) => linesBefore[alert.line - 1] === linesAfter[alert.line - 1])
 }
 
-export function repairProse(text: string, alerts: readonly ProseAlert[]): ProseRepair {
+export function repairProse(text: string, alerts: readonly ProseAlert[]): string {
   if (alerts.length === 0) {
-    return { text, chosenConnections: [] }
+    return text
   }
-
-  const repairedLines = text
+  return text
     .split('\n')
     .map((line, index) => repairLine(line, alertsOnLine(alerts, index + 1)))
-
-  return {
-    text: repairedLines.map((repaired) => repaired.text).join('\n'),
-    chosenConnections: repairedLines.flatMap((repaired, index) =>
-      repaired.chosenConnections.map((connection) => ({
-        line: index + 1,
-        phrase: connection.phrase,
-        replacement: connection.replacement,
-      })),
-    ),
-  }
+    .join('\n')
 }

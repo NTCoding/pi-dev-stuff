@@ -1,10 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
-import { withFileMutationQueue, type ExtensionAPI } from '@earendil-works/pi-coding-agent'
+import {
+  withFileMutationQueue,
+  type CustomMessageEntryDraft,
+  type ExtensionAPI,
+} from '@earendil-works/pi-coding-agent'
 import { buildFaultNote } from './fault-note'
 import { KeptVersions, shouldRestoreTheKeptVersion } from './keep-the-good-version'
 import { repairProse, type ProseAlert } from './repair-prose'
-import { buildRepairNote } from './repair-note'
 import { readProseAlerts } from './run-vale'
 import { longSectionAlerts } from './section-length'
 
@@ -23,17 +26,10 @@ async function readAllAlerts(configPath: string, filePath: string): Promise<read
   return [...valeAlerts, ...longSectionAlerts(markdown)]
 }
 
-/** Joins the notes an agent has to read, and reports no note when there are none. */
-function joinNotes(notes: readonly (string | undefined)[]): string | undefined {
-  const written = notes.filter((note) => note !== undefined)
-  return written.length === 0 ? undefined : written.join('\n\n')
-}
-
 /**
  * Repairs what a rule can prove, and keeps the version with the fewest faults.
  * A write that leaves more faults than the kept version is put back, and the
- * agent is told why. Every repair that chose a word reaches the agent too,
- * because a script cannot know whether the word fits the sentence.
+ * agent is told why.
  */
 async function checkDocument(
   configPath: string,
@@ -44,9 +40,9 @@ async function checkDocument(
     const written = await readFile(filePath, 'utf8')
     const alerts = [...(await readProseAlerts(configPath, filePath)), ...longSectionAlerts(written)]
     const repaired = repairProse(written, alerts)
-    const repairChangedTheText = repaired.text !== written
+    const repairChangedTheText = repaired !== written
     if (repairChangedTheText) {
-      await writeFile(filePath, repaired.text, 'utf8')
+      await writeFile(filePath, repaired, 'utf8')
     }
     // A repair edits the line that a rule reported, so the report is not proof
     // that the rule passes now. The repaired document is read again, because a
@@ -60,23 +56,27 @@ async function checkDocument(
       return keptAlerts.length === 0 ? undefined : buildFaultNote(filePath, keptAlerts, true)
     }
 
-    versions.keep(filePath, repaired.text, leftover.length)
-    return joinNotes([
-      repaired.chosenConnections.length === 0
-        ? undefined
-        : buildRepairNote(filePath, repaired.chosenConnections),
-      leftover.length === 0 ? undefined : buildFaultNote(filePath, leftover),
-    ])
+    versions.keep(filePath, repaired, leftover.length)
+    return leftover.length === 0 ? undefined : buildFaultNote(filePath, leftover)
   })
 }
 
 /**
- * Checks a Markdown document after the agent writes it, and returns the faults
- * a script cannot repair in the tool result.
+ * Checks a Markdown document after the agent writes it, and holds the faults a
+ * script cannot repair until the turn ends.
+ *
+ * A note on the tool result never reaches the agent when the write came from
+ * inside codemode, because that result is the return value of the nested call
+ * and the transcript keeps only its name, its status and its arguments. The
+ * note is therefore sent as a message at the end of the turn, which reaches the
+ * agent whichever tool wrote the file.
  */
 export function installPageCheck(pi: ExtensionAPI, profileRoot: string): void {
   const configPath = join(profileRoot, '.vale.ini')
   const versions = new KeptVersions()
+  const pendingNotes: string[] = []
+  const sentNotes = new Set<string>()
+
   pi.on('tool_result', async (event, context) => {
     try {
       if (!toolsThatWriteAFile.has(event.toolName)) {
@@ -88,14 +88,32 @@ export function installPageCheck(pi: ExtensionAPI, profileRoot: string): void {
       }
       const filePath = isAbsolute(target) ? target : resolve(context.cwd, target)
       const note = await checkDocument(configPath, filePath, versions)
-      if (!note) {
-        return undefined
+      if (note) {
+        pendingNotes.push(note)
       }
-      return {
-        content: [...event.content, { type: 'text' as const, text: note }],
-      }
+      return undefined
     } catch {
       return undefined
     }
+  })
+
+  pi.on('turn_end', (event) => {
+    // A note that was already sent is not sent again, so a fault the writer
+    // has decided to leave does not trap the agent in the turn.
+    const unsent = pendingNotes.splice(0).filter((note) => !sentNotes.has(note))
+    if (unsent.length === 0) {
+      return undefined
+    }
+    const content = unsent.join('\n\n')
+    for (const note of unsent) {
+      sentNotes.add(note)
+    }
+    const entry: CustomMessageEntryDraft = {
+      type: 'custom_message',
+      customType: 'page-check',
+      content,
+      display: false,
+    }
+    return { continue: true, entries: [...event.entries, entry] }
   })
 }
