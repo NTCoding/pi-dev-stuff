@@ -1,5 +1,5 @@
 extends: existence
-message: 'Pick the precise word for this. This one is used everywhere and says little.'
+message: 'Pick a more precise word for this to suit the context. This word is overused and communicates minimal intent.'
 level: error
 ignorecase: true
 tokens:
