@@ -11,6 +11,7 @@ tokens:
   - '\bholds\b'
   - '\bsits\b'
   - '\bnames\b'
+  - '\bsays\b'
   - '\bboasts\b'
   - '\bshowcases\b'
   - '\bunderscores\b'

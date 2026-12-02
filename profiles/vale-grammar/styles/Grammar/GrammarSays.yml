@@ -1,6 +1,0 @@
-extends: existence
-message: '"%s" is vague. Pick the verb that fits the action, or write the point again more clearly and precisely.'
-level: error
-ignorecase: true
-tokens:
-  - '\bsays\b'

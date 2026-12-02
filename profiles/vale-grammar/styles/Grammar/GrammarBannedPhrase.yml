@@ -4,3 +4,4 @@ level: error
 ignorecase: true
 tokens:
   - '\bas the [\p{L}-]+(?: [\p{L}-]+)? needs it\b'
+  - '\b(?:and )?the [\p{L}-]+(?: [\p{L}-]+)? says so\b'
