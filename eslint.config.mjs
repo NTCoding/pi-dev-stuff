@@ -22,6 +22,7 @@ export default tseslint.config(
       '**/dist',
       '**/node_modules',
       '**/test-output',
+      '**/.pi',
       '.eslint-rules/**',
       'eslint.config.mjs',
       'vitest.config.ts',

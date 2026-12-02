@@ -30,6 +30,7 @@ tokens:
   - '\btestament\b'
   - '\bmyriad\b'
   - '\bplethora\b'
+  - '\bfacts\b'
   - '\bfoster(s|ed|ing)?\b'
   - '\bnamed\b'
   - '\bdrives\b'
