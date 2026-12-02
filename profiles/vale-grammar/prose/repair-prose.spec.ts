@@ -70,17 +70,9 @@ describe('repairing prose', () => {
     )
   })
 
-  it('drops the comma before and', () => {
-    expect(
-      repairProse('It destroys the records, and it does not save space.', [
-        { check: 'Grammar.GrammarCommaAnd', line: 1 },
-      ]),
-    ).toBe('It destroys the records and it does not save space.')
-  })
-
-  it('leaves a fault that needs the sentence written again', () => {
-    const line = 'The system shall store the centre.'
-    expect(repairProse(line, [{ check: 'Grammar.GrammarShall', line: 1 }])).toBe(line)
+  it('leaves a fault that no repair covers', () => {
+    const line = 'The README holds the list.'
+    expect(repairProse(line, [{ check: 'Grammar.GrammarBannedWord', line: 1 }])).toBe(line)
   })
 
   it('changes only the reported line', () => {

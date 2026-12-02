@@ -1,5 +1,5 @@
 extends: existence
-message: 'The first clause already implies the second.'
+message: 'The first clause already implies the second, so the second is redundant. Therefore, remove it.'
 level: error
 scope: sentence
 nonword: true

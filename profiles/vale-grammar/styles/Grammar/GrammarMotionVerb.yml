@@ -1,6 +1,0 @@
-extends: existence
-message: "Don't use the verb 'sits'. Use a more precise verb instead."
-level: error
-ignorecase: true
-tokens:
-  - '\bsits\b'

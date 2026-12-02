@@ -1,0 +1,7 @@
+extends: existence
+message: '"%s" puts a vague word where an accurate connection belongs. Write the connection that fits the context, such as also, yet, so or because, or start a new sentence.'
+level: error
+nonword: true
+tokens:
+  - ', and '
+  - ', with '

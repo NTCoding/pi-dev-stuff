@@ -1,6 +1,0 @@
-extends: existence
-message: 'Use a verb that more precisely fits the context.'
-level: error
-ignorecase: true
-tokens:
-  - '\bdrives\b'
