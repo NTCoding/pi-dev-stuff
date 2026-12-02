@@ -16,6 +16,7 @@ tokens:
   - '\bboasts\b'
   - '\bshowcases\b'
   - '\bunderscores\b'
+  - '\bbites\b'
   - '\bleverage[sd]?\b'
   - '\butili[sz]e[sd]?\b'
   - '\bdelv(e|es|ed|ing)\b'

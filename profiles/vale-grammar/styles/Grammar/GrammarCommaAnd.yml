@@ -1,0 +1,6 @@
+extends: existence
+message: 'A comma joins 2 clauses with "and", which says nothing about how they relate. Write ", while" where the 2 halves contrast. Otherwise write the connection that fits, such as but, so or because, or start a new sentence.'
+level: error
+nonword: true
+tokens:
+  - ', and '

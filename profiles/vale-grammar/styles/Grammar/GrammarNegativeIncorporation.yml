@@ -1,0 +1,6 @@
+extends: existence
+message: '"%s" carries the negative on the noun phrase, where a person puts it on the verb. Write "don''t need any".'
+level: error
+nonword: true
+tokens:
+  - '\bneed no\b'
