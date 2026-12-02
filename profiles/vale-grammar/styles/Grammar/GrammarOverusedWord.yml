@@ -17,3 +17,4 @@ tokens:
   - '\bmyriad\b'
   - '\bplethora\b'
   - '\bfoster(s|ed|ing)?\b'
+  - '\bnamed\b'
