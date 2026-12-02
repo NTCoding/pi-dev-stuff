@@ -1,0 +1,7 @@
+extends: existence
+message: '"%s" puts a comma and a vague word where a precise word or a clearer structure belongs. Pick a better word, such as also, yet, so or because, or write the ideas as separate sentences.'
+level: error
+nonword: true
+tokens:
+  - ', and '
+  - ', with '

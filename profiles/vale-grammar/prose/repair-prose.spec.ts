@@ -70,10 +70,10 @@ describe('repairing prose', () => {
     )
   })
 
-  it('drops the comma before and', () => {
+  it('drops the comma before the joining word', () => {
     expect(
       repairProse('It destroys the records, and it does not save space.', [
-        { check: 'Grammar.GrammarCommaAnd', line: 1 },
+        { check: 'Grammar.GrammarCommaJoin', line: 1 },
       ]),
     ).toBe('It destroys the records and it does not save space.')
   })

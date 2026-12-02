@@ -97,7 +97,7 @@ const repairsByRule: readonly (readonly [string, LineRepair])[] = [
   ['GrammarHedge', removeHedges],
   ['GrammarSpelling', respell],
   ['GrammarPercent', writePerCent],
-  ['GrammarCommaAnd', removeCommaBeforeAnd],
+  ['GrammarCommaJoin', removeCommaBeforeAnd],
 ]
 
 function repairLine(line: string, rules: ReadonlySet<string>): string {
