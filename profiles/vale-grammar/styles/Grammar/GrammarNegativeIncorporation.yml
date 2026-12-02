@@ -1,6 +1,8 @@
 extends: existence
-message: '"%s" carries the negative on the noun phrase, where a person puts it on the verb. Write "don''t need any".'
+message: '"%s" puts the negative on the noun phrase, where a person puts it on the verb.'
 level: error
 nonword: true
 tokens:
   - '\bneed no\b'
+  - '\bneeds no\b'
+  - '\b[\p{L}]+s nothing\b'

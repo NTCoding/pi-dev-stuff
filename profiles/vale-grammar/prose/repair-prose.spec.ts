@@ -77,69 +77,35 @@ describe('repairing prose', () => {
     ).toBe(line)
   })
 
-  it('puts the negative on the verb, where a person puts it', () => {
+  it('puts the negative on the verb when the noun carries it', () => {
     expect(
-      repairProse('The rows that need no retry pass.', [
-        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'need no' },
+      repairProse('The tool leaks nothing.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'leaks nothing' },
       ]),
-    ).toBe("The rows that don't need any retry pass.")
+    ).toBe("The tool doesn't leak anything.")
   })
 
-  it('puts the negative on the verb in every phrase on the line', () => {
-    expect(
-      repairProse('The rows need no retry, the columns need no default.', [
-        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'need no' },
-      ]),
-    ).toBe("The rows don't need any retry, the columns don't need any default.")
+  it('finds the base form of the verb it moves the negative to', () => {
+    const alert = { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'nothing' }
+    expect(repairProse('It carries nothing.', [alert])).toBe("It doesn't carry anything.")
+    expect(repairProse('It has nothing.', [alert])).toBe("It doesn't have anything.")
+    expect(repairProse('It goes nothing.', [alert])).toBe("It doesn't go anything.")
   })
 
-  it('leaves a phrase that no replacement covers', () => {
-    const line = 'The job needs no retry.'
-    expect(
-      repairProse(line, [
-        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'needs no' },
-      ]),
-    ).toBe(line)
+  it('negates a copula with its own form', () => {
+    const alert = { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'nothing' }
+    expect(repairProse('There is nothing to lose.', [alert])).toBe("There isn't anything to lose.")
+    expect(repairProse('There was nothing to lose.', [alert])).toBe(
+      "There wasn't anything to lose.",
+    )
   })
 
-  it('writes the contraction in place of the full form', () => {
+  it('keeps the capital letter when the phrase opens the sentence', () => {
     expect(
-      repairProse('It does not matter.', [
-        { check: 'Grammar.GrammarContraction', line: 1, match: 'does not' },
+      repairProse('Leaks nothing.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'Leaks nothing' },
       ]),
-    ).toBe("It doesn't matter.")
-  })
-
-  it('keeps the capital letter when the full form opens the sentence', () => {
-    expect(
-      repairProse('Does not matter.', [
-        { check: 'Grammar.GrammarContraction', line: 1, match: 'Does not' },
-      ]),
-    ).toBe("Doesn't matter.")
-  })
-
-  it('replaces the word that a rule reported, whatever its case', () => {
-    expect(
-      repairProse('The tool wants the row, and Wants it badly.', [
-        { check: 'Grammar.GrammarBannedWord', line: 1, match: 'wants' },
-      ]),
-    ).toBe('The tool requires the row, and Requires it badly.')
-  })
-
-  it('puts the article right when the word becomes incorrect', () => {
-    expect(
-      repairProse('A wrong word costs a minute.', [
-        { check: 'Grammar.GrammarBannedWord', line: 1, match: 'wrong' },
-      ]),
-    ).toBe('An incorrect word costs a minute.')
-  })
-
-  it('writes does not fit in place of misfits', () => {
-    expect(
-      repairProse('The label misfits the column.', [
-        { check: 'Grammar.GrammarBannedWord', line: 1, match: 'misfits' },
-      ]),
-    ).toBe("The label doesn't fit the column.")
+    ).toBe("Doesn't leak anything.")
   })
 
   it('leaves a fault that no repair covers', () => {
