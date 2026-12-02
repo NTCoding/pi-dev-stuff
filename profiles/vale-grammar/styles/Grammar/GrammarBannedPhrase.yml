@@ -1,0 +1,6 @@
+extends: existence
+message: '"%s" is a banned phrase that sounds like AI and would never be spoken by a human. Find a more natural sentence structure for the context.'
+level: error
+ignorecase: true
+tokens:
+  - '\bas the [\p{L}-]+(?: [\p{L}-]+)? needs it\b'
