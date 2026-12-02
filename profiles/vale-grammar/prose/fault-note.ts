@@ -23,7 +23,7 @@ export function buildFaultNote(
   const instruction = [
     'Rewrite only the sentences named below.',
     'Do not change any other sentence, heading, list or code block in the document.',
-    'A repair that needs a change anywhere else must be left alone.',
+    'If a repair is required anywhere else, leave it alone.',
   ].join(' ')
   const faults = alerts.map((alert) => {
     const words = alert.match ? `"${alert.match}", ` : ''
