@@ -36,6 +36,8 @@ export function installReplyCheck(pi: ExtensionAPI): void {
       content: note,
       display: false,
     }
-    return { continue: true, entries: [entry] }
+    // The entries of every handler are kept, so a note from another check on
+    // the same turn is not dropped.
+    return { continue: true, entries: [...event.entries, entry] }
   })
 }
