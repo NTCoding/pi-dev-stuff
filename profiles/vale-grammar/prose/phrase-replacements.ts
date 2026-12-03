@@ -14,6 +14,8 @@ export const phraseReplacements: readonly PhraseReplacement[] = [
   { phrase: 'that is', replacement: "that's" },
   { phrase: 'need no', replacement: "don't need any" },
   { phrase: 'needs no', replacement: "doesn't need any" },
+  { phrase: 'see no', replacement: "don't see any" },
+  { phrase: 'sees no', replacement: "doesn't see any" },
   { phrase: 'misfits', replacement: "doesn't fit" },
   { phrase: 'wants', replacement: 'requires' },
   { phrase: 'wrong', replacement: 'incorrect' },
@@ -46,6 +48,18 @@ function escapeForRegExp(phrase: string): string {
   return phrase.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+const wordCharacter = /[\p{L}\p{N}_]/u
+
+/**
+ * A phrase stands on its own, so "sees no" leaves the start of "sees none"
+ * alone. A mark that isn't a letter has no word edge, so it gets no boundary.
+ */
+function patternForThePhrase(phrase: string): string {
+  const opens = wordCharacter.test(phrase.charAt(0)) ? '\\b' : ''
+  const closes = wordCharacter.test(phrase.charAt(phrase.length - 1)) ? '\\b' : ''
+  return `${opens}${escapeForRegExp(phrase)}${closes}`
+}
+
 /**
  * Replaces every phrase that a rule reported, whatever case the page spells it
  * in, so a replacement never starts a sentence in lower case.
@@ -56,7 +70,7 @@ export function replaceThePhrasesOnTheLine(
 ): string {
   return replacements.reduce(
     (current, { phrase, replacement }) =>
-      current.replaceAll(new RegExp(escapeForRegExp(phrase), 'gi'), (match: string) =>
+      current.replaceAll(new RegExp(patternForThePhrase(phrase), 'gi'), (match: string) =>
         matchCase(replacement, match),
       ),
     line,

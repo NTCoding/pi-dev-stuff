@@ -26,6 +26,38 @@ describe('the words a repair chooses', () => {
     ).toBe("The job doesn't need any retry.")
   })
 
+  it('writes the negative on the verb for see no', () => {
+    expect(
+      repairProse('The reviewers see no reason to wait.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'see no' },
+      ]),
+    ).toBe("The reviewers don't see any reason to wait.")
+  })
+
+  it('writes the negative on the verb for sees no', () => {
+    expect(
+      repairProse('The query sees no cache.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'sees no' },
+      ]),
+    ).toBe("The query doesn't see any cache.")
+  })
+
+  it('keeps the capital letter for sees no that opens the sentence', () => {
+    expect(
+      repairProse('Sees no cache.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'Sees no' },
+      ]),
+    ).toBe("Doesn't see any cache.")
+  })
+
+  it('leaves a longer word that starts with the phrase alone', () => {
+    expect(
+      repairProse('The panel sees no hits, and the log sees none.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'sees no' },
+      ]),
+    ).toBe("The panel doesn't see any hits, and the log sees none.")
+  })
+
   it('leaves a phrase that no replacement covers', () => {
     const line = 'The job requires no retry.'
     expect(

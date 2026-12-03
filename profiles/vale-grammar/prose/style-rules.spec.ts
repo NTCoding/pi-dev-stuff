@@ -53,6 +53,29 @@ describe.skipIf(!(await valeIsInstalled()))('the style rules', () => {
     )
   })
 
+  it('reports sees no as a negative that sits on the noun phrase', async () => {
+    expect(await checksOn('The query sees no cache.')).toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+    expect(await checksOn('The reviewers see no reason.')).toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+    expect(await checksOn('The query sees none.')).not.toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+  })
+
+  it('bans the word ask and asks, and lets the other forms of the verb through', async () => {
+    expect(await checksOn('Ask for the file.')).toContain('Grammar.GrammarBannedWord')
+    expect(await checksOn('The tool asks for the file.')).toContain('Grammar.GrammarBannedWord')
+    expect(await checksOn('The tool asked for the file.')).not.toContain(
+      'Grammar.GrammarBannedWord',
+    )
+    expect(await checksOn('Asking for the file costs a turn.')).not.toContain(
+      'Grammar.GrammarBannedWord',
+    )
+  })
+
   it('bans a sentence of 2 words, and lets a sentence of 3 through', async () => {
     expect(await checksOn('Fewer factories.')).toContain('Grammar.GrammarShortSentence')
     expect(await checksOn('Fewer factories run.')).not.toContain('Grammar.GrammarShortSentence')

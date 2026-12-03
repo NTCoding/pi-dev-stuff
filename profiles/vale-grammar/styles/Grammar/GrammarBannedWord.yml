@@ -18,6 +18,8 @@ tokens:
   - '\bwrong\b'
   - '\bsays\b'
   - '\bearns\b'
+  - '\bask\b'
+  - '\basks\b'
   - '\bboasts\b'
   - '\bshowcases\b'
   - '\bunderscores\b'
