@@ -68,6 +68,14 @@ const removeOpener: LineRepair = (line) => {
 const removeHedges: LineRepair = (line) =>
   tidySpaces(hedgePatterns.reduce((current, pattern) => current.replace(pattern, ''), line))
 
+/**
+ * "Not X, a Y" opens with a fragment that has no subject. "Rather than X, a Y"
+ * names what the sentence sets the thing against, so the thought stands on its
+ * own.
+ */
+const writeRatherThan: LineRepair = (line) =>
+  line.replaceAll(/\bNot ([^,.\n]{1,60}), (an? )/g, 'Rather than $1, $2')
+
 const respell: LineRepair = (line) =>
   respellings.reduce((current, [british, american]) => {
     const pattern = new RegExp(british, 'gi')
@@ -139,6 +147,7 @@ const repairsByRule: readonly (readonly [string, LineRepair])[] = [
   ['GrammarHedge', removeHedges],
   ['GrammarSpelling', respell],
   ['GrammarPercent', writePerCent],
+  ['GrammarRatherThan', writeRatherThan],
 ]
 
 function repairLine(line: string, alerts: readonly ProseAlert[]): string {
