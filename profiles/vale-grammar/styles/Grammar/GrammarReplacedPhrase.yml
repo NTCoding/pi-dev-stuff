@@ -1,0 +1,8 @@
+extends: substitution
+message: "Write '%s' rather than '%s'."
+level: error
+ignorecase: true
+nonword: true
+swap:
+  'is where it shows most': "is where it's most noticeable"
+  'one line each': each on one line

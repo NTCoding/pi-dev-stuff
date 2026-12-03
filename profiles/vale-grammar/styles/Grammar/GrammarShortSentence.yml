@@ -1,0 +1,7 @@
+extends: existence
+message: "Don't write text with lots of short sharp sentences. Add more words to the sentence, or join it to an existing sentence."
+level: error
+scope: sentence
+nonword: true
+tokens:
+  - '^\s*[^\s.!?]+\s+[^\s.!?]+[.!?]$'

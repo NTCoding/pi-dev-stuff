@@ -53,6 +53,30 @@ describe.skipIf(!(await valeIsInstalled()))('the style rules', () => {
     )
   })
 
+  it('bans a sentence of 2 words, and lets a sentence of 3 through', async () => {
+    expect(await checksOn('Fewer factories.')).toContain('Grammar.GrammarShortSentence')
+    expect(await checksOn('Fewer factories run.')).not.toContain('Grammar.GrammarShortSentence')
+  })
+
+  it('reports a phrase the repair writes another way, without asking for a rewrite', async () => {
+    const checks = await checksOn('The hot path is where it shows most.')
+
+    expect(checks).toContain('Grammar.GrammarReplacedPhrase')
+    expect(checks).not.toContain('Grammar.GrammarBannedPhrase')
+  })
+
+  it('reports a sentence that opens with Not, and leaves Rather than alone', async () => {
+    expect(await checksOn('Not an empty queue, a full one.')).toContain('Grammar.GrammarRatherThan')
+    expect(await checksOn('Rather than an empty queue, a full one.')).not.toContain(
+      'Grammar.GrammarRatherThan',
+    )
+  })
+
+  it('reports that is as the full form of a contraction', async () => {
+    expect(await checksOn('That is the row that fails.')).toContain('Grammar.GrammarContraction')
+    expect(await checksOn("That's the row that fails.")).not.toContain('Grammar.GrammarContraction')
+  })
+
   it('bans the word bites and lets the other forms of the verb through', async () => {
     expect(await checksOn('The extra clause bites the reader.')).toContain(
       'Grammar.GrammarBannedWord',

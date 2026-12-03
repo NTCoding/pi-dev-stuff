@@ -70,6 +70,14 @@ describe('repairing prose', () => {
     )
   })
 
+  it('writes Rather than in place of a sentence that opens with Not', () => {
+    expect(
+      repairProse('Not an empty queue, a full one.', [
+        { check: 'Grammar.GrammarRatherThan', line: 1, match: 'Not an empty queue, a ' },
+      ]),
+    ).toBe('Rather than an empty queue, a full one.')
+  })
+
   it('leaves the word that joins 2 clauses to the writer', () => {
     const line = 'The third is drift, and it is the one that hurts.'
     expect(

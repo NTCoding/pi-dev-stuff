@@ -9,6 +9,9 @@ export type PhraseReplacement = Readonly<{
  * sentence, so the writer never has to read about it.
  */
 export const phraseReplacements: readonly PhraseReplacement[] = [
+  { phrase: 'is where it shows most', replacement: "is where it's most noticeable" },
+  { phrase: 'one line each', replacement: 'each on one line' },
+  { phrase: 'that is', replacement: "that's" },
   { phrase: 'need no', replacement: "don't need any" },
   { phrase: 'needs no', replacement: "doesn't need any" },
   { phrase: 'misfits', replacement: "doesn't fit" },

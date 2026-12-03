@@ -1,0 +1,6 @@
+extends: existence
+message: '"%s" leaves the sentence without a subject. Write "Rather than" in place of "Not".'
+level: error
+nonword: true
+tokens:
+  - '\bNot [^,.\n]{1,60}, an? '

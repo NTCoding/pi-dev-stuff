@@ -43,6 +43,14 @@ describe('the words a repair chooses', () => {
     ).toBe("It doesn't matter.")
   })
 
+  it('writes the contraction in place of that is', () => {
+    expect(
+      repairProse('That is the row that fails.', [
+        { check: 'Grammar.GrammarContraction', line: 1, match: 'That is' },
+      ]),
+    ).toBe("That's the row that fails.")
+  })
+
   it('keeps the capital letter when the full form opens the sentence', () => {
     expect(
       repairProse('Does not matter.', [
@@ -65,6 +73,22 @@ describe('the words a repair chooses', () => {
         { check: 'Grammar.GrammarBannedWord', line: 1, match: 'wrong' },
       ]),
     ).toBe('An incorrect word costs a minute.')
+  })
+
+  it('puts the phrase that shows most in its natural order', () => {
+    expect(
+      repairProse('The hot path is where it shows most.', [
+        { check: 'Grammar.GrammarReplacedPhrase', line: 1, match: 'is where it shows most' },
+      ]),
+    ).toBe("The hot path is where it's most noticeable.")
+  })
+
+  it('writes each item on one line', () => {
+    expect(
+      repairProse('Write the steps, one line each.', [
+        { check: 'Grammar.GrammarReplacedPhrase', line: 1, match: 'one line each' },
+      ]),
+    ).toBe('Write the steps, each on one line.')
   })
 
   it('writes does not fit in place of misfits', () => {
