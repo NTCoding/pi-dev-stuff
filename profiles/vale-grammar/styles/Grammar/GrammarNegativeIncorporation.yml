@@ -5,4 +5,6 @@ nonword: true
 tokens:
   - '\bneed no\b'
   - '\bneeds no\b'
+  - '\bsee no\b'
+  - '\bsees no\b'
   - '\b[\p{L}]+s nothing\b'
