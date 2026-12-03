@@ -123,6 +123,23 @@ describe('the words a repair chooses', () => {
     ).toBe('Write the steps, each on one line.')
   })
 
+  it('writes whichever in place of which after because', () => {
+    expect(
+      repairProse('The branch differs because which one runs depends on the flag.', [
+        { check: 'Grammar.GrammarReplacedPhrase', line: 1, match: 'because which' },
+      ]),
+    ).toBe('The branch differs because whichever one runs depends on the flag.')
+  })
+
+  it('leaves a phrase that already reads whichever alone', () => {
+    const line = 'The branch differs because whichever one runs depends on the flag.'
+    expect(
+      repairProse(line, [
+        { check: 'Grammar.GrammarReplacedPhrase', line: 1, match: 'because which' },
+      ]),
+    ).toBe(line)
+  })
+
   it('writes does not fit in place of misfits', () => {
     expect(
       repairProse('The label misfits the column.', [

@@ -76,6 +76,15 @@ describe.skipIf(!(await valeIsInstalled()))('the style rules', () => {
     )
   })
 
+  it('reports because which, and leaves because whichever alone', async () => {
+    expect(
+      await checksOn('The branch differs because which one runs depends on the flag.'),
+    ).toContain('Grammar.GrammarReplacedPhrase')
+    expect(
+      await checksOn('The branch differs because whichever one runs depends on the flag.'),
+    ).not.toContain('Grammar.GrammarReplacedPhrase')
+  })
+
   it('bans a sentence of 2 words, and lets a sentence of 3 through', async () => {
     expect(await checksOn('Fewer factories.')).toContain('Grammar.GrammarShortSentence')
     expect(await checksOn('Fewer factories run.')).not.toContain('Grammar.GrammarShortSentence')

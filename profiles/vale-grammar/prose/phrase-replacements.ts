@@ -11,6 +11,7 @@ export type PhraseReplacement = Readonly<{
 export const phraseReplacements: readonly PhraseReplacement[] = [
   { phrase: 'is where it shows most', replacement: "is where it's most noticeable" },
   { phrase: 'one line each', replacement: 'each on one line' },
+  { phrase: 'because which', replacement: 'because whichever' },
   { phrase: 'that is', replacement: "that's" },
   { phrase: 'need no', replacement: "don't need any" },
   { phrase: 'needs no', replacement: "doesn't need any" },
