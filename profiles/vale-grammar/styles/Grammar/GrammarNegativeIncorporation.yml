@@ -7,4 +7,6 @@ tokens:
   - '\bneeds no\b'
   - '\bsee no\b'
   - '\bsees no\b'
+  - '\bwrite no\b'
+  - '\bwrites no\b'
   - '\b[\p{L}]+s nothing\b'

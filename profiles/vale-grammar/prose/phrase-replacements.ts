@@ -17,6 +17,8 @@ export const phraseReplacements: readonly PhraseReplacement[] = [
   { phrase: 'needs no', replacement: "doesn't need any" },
   { phrase: 'see no', replacement: "don't see any" },
   { phrase: 'sees no', replacement: "doesn't see any" },
+  { phrase: 'write no', replacement: "don't write any" },
+  { phrase: 'writes no', replacement: "doesn't write any" },
   { phrase: 'misfits', replacement: "doesn't fit" },
   { phrase: 'wants', replacement: 'requires' },
   { phrase: 'wrong', replacement: 'incorrect' },

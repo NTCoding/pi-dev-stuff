@@ -65,6 +65,15 @@ describe.skipIf(!(await valeIsInstalled()))('the style rules', () => {
     )
   })
 
+  it('reports writes no as a negative that sits on the noun phrase', async () => {
+    expect(await checksOn('The job writes no log.')).toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+    expect(await checksOn("The job doesn't write any log.")).not.toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+  })
+
   it('bans the word ask and asks, and lets the other forms of the verb through', async () => {
     expect(await checksOn('Ask for the file.')).toContain('Grammar.GrammarBannedWord')
     expect(await checksOn('The tool asks for the file.')).toContain('Grammar.GrammarBannedWord')

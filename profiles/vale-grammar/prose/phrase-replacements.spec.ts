@@ -42,6 +42,22 @@ describe('the words a repair chooses', () => {
     ).toBe("The query doesn't see any cache.")
   })
 
+  it('writes the negative on the verb for writes no', () => {
+    expect(
+      repairProse('The job writes no log.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'writes no' },
+      ]),
+    ).toBe("The job doesn't write any log.")
+  })
+
+  it('writes the negative on the verb for write no', () => {
+    expect(
+      repairProse('The jobs write no log.', [
+        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'write no' },
+      ]),
+    ).toBe("The jobs don't write any log.")
+  })
+
   it('keeps the capital letter for sees no that opens the sentence', () => {
     expect(
       repairProse('Sees no cache.', [
