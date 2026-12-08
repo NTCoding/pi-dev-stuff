@@ -65,6 +65,27 @@ describe.skipIf(!(await valeIsInstalled()))('the style rules', () => {
     )
   })
 
+  it('reports builds no and requires no, which a person writes with a contraction', async () => {
+    expect(await checksOn('The job builds no artefacts.')).toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+    expect(await checksOn('The job requires no retry.')).toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+  })
+
+  it('leaves the copula, the relative clause and the past tense alone', async () => {
+    expect(await checksOn('There is no record, because the queue has no depth.')).not.toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+    expect(await checksOn("It won't touch the builds no team member wants.")).not.toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+    expect(await checksOn('The job built no artefacts.')).not.toContain(
+      'Grammar.GrammarNegativeIncorporation',
+    )
+  })
+
   it('reports writes no as a negative that sits on the noun phrase', async () => {
     expect(await checksOn('The job writes no log.')).toContain(
       'Grammar.GrammarNegativeIncorporation',

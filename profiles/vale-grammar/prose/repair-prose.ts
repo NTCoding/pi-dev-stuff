@@ -1,3 +1,4 @@
+import { putTheNegativeOnTheVerb } from './negative-incorporation'
 import {
   matchCase,
   phraseReplacements,
@@ -16,7 +17,7 @@ export type ProseAlert = Readonly<{
   match?: string
 }>
 
-type LineRepair = (line: string) => string
+type LineRepair = (line: string, alerts: readonly ProseAlert[]) => string
 
 const emojiPattern = /\p{Emoji_Presentation}/gu
 const labelPattern = /^\s*\*\*(?:Explain|Evidence|Point)\.\*\*\s*/
@@ -106,38 +107,6 @@ const repairEmDash: LineRepair = (line) =>
       : `${before}, ${after}`,
   )
 
-/**
- * The base form of a verb that carries the negative on the noun, so that
- * "leaks nothing" can be written as "doesn't leak anything".
- */
-function baseForm(thirdPerson: string): string {
-  const verb = thirdPerson.toLowerCase()
-  if (verb === 'has') {
-    return 'have'
-  }
-  if (verb.endsWith('ies')) {
-    return `${verb.slice(0, -3)}y`
-  }
-  if (/(?:sses|shes|ches|xes|zes|oes)$/.test(verb)) {
-    return verb.slice(0, -2)
-  }
-  return verb.slice(0, -1)
-}
-
-/**
- * Puts the negative on the verb, where a person puts it. A copula takes its own
- * negation, so "is nothing" becomes "isn't anything" rather than "doesn't be
- * anything".
- */
-const putTheNegativeOnTheVerb: LineRepair = (line) =>
-  line.replaceAll(/\b(\w+) nothing\b/gi, (match: string, verb: string) => {
-    const lower = verb.toLowerCase()
-    if (lower === 'is' || lower === 'was') {
-      return matchCase(`${lower}n't anything`, match)
-    }
-    return matchCase(`doesn't ${baseForm(verb)} anything`, match)
-  })
-
 const repairsByRule: readonly (readonly [string, LineRepair])[] = [
   ['GrammarNegativeIncorporation', putTheNegativeOnTheVerb],
   ['GrammarEmoji', removeEmoji],
@@ -153,7 +122,7 @@ const repairsByRule: readonly (readonly [string, LineRepair])[] = [
 function repairLine(line: string, alerts: readonly ProseAlert[]): string {
   const rules = new Set(alerts.map((alert) => ruleName(alert.check)))
   const withTheRuleRepairs = repairsByRule.reduce(
-    (current, [rule, repair]) => (rules.has(rule) ? repair(current) : current),
+    (current, [rule, repair]) => (rules.has(rule) ? repair(current, alerts) : current),
     line,
   )
   return repairTheIncorrectArticle(
