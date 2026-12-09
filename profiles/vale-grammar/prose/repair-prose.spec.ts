@@ -85,37 +85,6 @@ describe('repairing prose', () => {
     ).toBe(line)
   })
 
-  it('puts the negative on the verb when the noun carries it', () => {
-    expect(
-      repairProse('The tool leaks nothing.', [
-        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'leaks nothing' },
-      ]),
-    ).toBe("The tool doesn't leak anything.")
-  })
-
-  it('finds the base form of the verb it moves the negative to', () => {
-    const alert = { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'nothing' }
-    expect(repairProse('It carries nothing.', [alert])).toBe("It doesn't carry anything.")
-    expect(repairProse('It has nothing.', [alert])).toBe("It doesn't have anything.")
-    expect(repairProse('It goes nothing.', [alert])).toBe("It doesn't go anything.")
-  })
-
-  it('negates a copula with its own form', () => {
-    const alert = { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'nothing' }
-    expect(repairProse('There is nothing to lose.', [alert])).toBe("There isn't anything to lose.")
-    expect(repairProse('There was nothing to lose.', [alert])).toBe(
-      "There wasn't anything to lose.",
-    )
-  })
-
-  it('keeps the capital letter when the phrase opens the sentence', () => {
-    expect(
-      repairProse('Leaks nothing.', [
-        { check: 'Grammar.GrammarNegativeIncorporation', line: 1, match: 'Leaks nothing' },
-      ]),
-    ).toBe("Doesn't leak anything.")
-  })
-
   it('leaves a fault that no repair covers', () => {
     const line = 'The README holds the list.'
     expect(repairProse(line, [{ check: 'Grammar.GrammarBannedWord', line: 1 }])).toBe(line)

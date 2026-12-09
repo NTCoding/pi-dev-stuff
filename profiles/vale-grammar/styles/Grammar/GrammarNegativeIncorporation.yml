@@ -1,12 +1,11 @@
 extends: existence
 message: '"%s" puts the negative on the noun phrase, where a person puts it on the verb.'
 level: error
+ignorecase: true
 nonword: true
 tokens:
-  - '\bneed no\b'
-  - '\bneeds no\b'
-  - '\bsee no\b'
-  - '\bsees no\b'
-  - '\bwrite no\b'
-  - '\bwrites no\b'
+  # "the builds no team member wants" is a relative clause, so a plural noun in
+  # front of the negative is left alone. "is no" and "has no" take a different
+  # repair, which this rule does not carry.
+  - '\b(?!is|was|has|does|as|this|plus)(?<!the )(?<!these )(?<!those )(?<!its )(?<!their )(?<!our )(?<!your )(?<!my )(?:add|build|carry|contain|create|declare|emit|expect|expose|find|generate|get|give|hold|import|include|keep|leak|log|make|mean|mention|name|need|offer|print|produce|provide|read|record|report|require|return|see|send|show|store|take|throw|use|write)s? no\b'
   - '\b[\p{L}]+s nothing\b'
