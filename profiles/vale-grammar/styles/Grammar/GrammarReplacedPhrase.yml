@@ -7,3 +7,4 @@ swap:
   'is where it shows most': "is where it's most noticeable"
   'one line each': each on one line
   'because which\b': because whichever
+  'which ((?!I\b|we\b|he\b|she\b|they\b|you\b)[\p{L}-]+(?: [\p{L}-]+)?) wrote': 'which was written by $1'

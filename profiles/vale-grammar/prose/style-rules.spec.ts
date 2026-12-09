@@ -127,6 +127,27 @@ describe.skipIf(!(await valeIsInstalled()))('the style rules', () => {
     expect(checks).not.toContain('Grammar.GrammarBannedPhrase')
   })
 
+  it('writes the passive for a name and for a noun phrase that wrote the thing', async () => {
+    expect(await checksOn('The report which Nick wrote is short.')).toContain(
+      'Grammar.GrammarReplacedPhrase',
+    )
+    expect(await checksOn('The plan which the team wrote is long.')).toContain(
+      'Grammar.GrammarReplacedPhrase',
+    )
+  })
+
+  it('leaves a pronoun alone, because which I wrote is idiomatic', async () => {
+    expect(await checksOn('The note which I wrote is lost.')).not.toContain(
+      'Grammar.GrammarReplacedPhrase',
+    )
+  })
+
+  it('leaves an agent that joins 2 people alone, so the passive never gets half a name', async () => {
+    expect(await checksOn('The patch which Nick and I wrote merges.')).not.toContain(
+      'Grammar.GrammarReplacedPhrase',
+    )
+  })
+
   it('reports a sentence that opens with Not, and leaves Rather than alone', async () => {
     expect(await checksOn('Not an empty queue, a full one.')).toContain('Grammar.GrammarRatherThan')
     expect(await checksOn('Rather than an empty queue, a full one.')).not.toContain(
